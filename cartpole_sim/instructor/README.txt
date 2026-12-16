@@ -36,6 +36,12 @@ FILES
   trained_example_original/ The earlier 5-input balancing network (cf3e7600) and
                             swing-up network, trained before the pivot friction
                             and big-swing damping were measured.
+  trained_swing_I/          Swing-up network for the REBUILT pendulum (16 Dec 2026:
+                            low-friction pivot, end mass 20 g at 270 mm); real
+                            cart 2 of 2. Recipe and F-G-H-I history in its README.
+  reference_model_new_pendulum/  The reference model with that end mass (period
+                            0.9851 s vs measured 0.9856 s). See RECOMMENDED.md
+                            in the repository root for which versions to use.
 
 Run a solution from the main folder without copying it, e.g.
     python instructor/pid_balance.py --plot      (or --push, --gains ..., ...)
