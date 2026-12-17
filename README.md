@@ -6,6 +6,7 @@ model verification, PID and reinforcement learning, sim-to-real, on an ESP32 car
 | Folder | What it is |
 |---|---|
 | `cartpole_sim/` | What students get: the Python code, the firmware, and the PDF guides in `documents/`. `instructor/` holds the solutions and the trained example networks. |
+| `handouts/` | The course handouts that go with the PDF guides, as PDF and Markdown (exported from their Claude Docs). |
 | `analysis/` | Instructor analyses behind the handouts, with their scripts and figures (e.g. `pole_locations/`: how the 16 Dec 2026 pendulum rebuild moves the open- and closed-loop poles). |
 | `docs_build/` | The scripts that build or edit the PDFs in `cartpole_sim/documents/` (reportlab and PyMuPDF). |
 | `RECOMMENDED.md` | Which network, firmware and settings to use on the real cart-pole (v3 + swing net I since 17 Dec 2026). Earlier versions are in `cartpole_sim/instructor/archive/`. |
@@ -16,7 +17,7 @@ students receive.
 
 ## Table of contents
 
-The course has 18 documents: 11 PDF guides in `cartpole_sim/documents/` and 7 handouts, listed in course order. Handouts are cited by title; they are not in this repository. Each heading below is one document, and the items under it are its sections. PDF page numbers are in parentheses, counting the cover as page 1.
+The course has 18 documents: 11 PDF guides in `cartpole_sim/documents/` and 7 handouts, listed in course order. Handouts are in `handouts/`, as PDF and Markdown. Each heading below is one document, and the items under it are its sections. PDF page numbers are in parentheses, counting the cover as page 1.
 
 ### 1. Cart-Pole Student Guide, steps 1 to 14
 
@@ -79,7 +80,7 @@ PDF, `cartpole_firmware_reference.pdf`, 10 pages; reference for steps 8 to 14
 
 ### 4. Monitoring the cart-pole from Matlab
 
-Course handout, *Monitoring the cart-pole from Matlab*, 10 Dec 2026; not in this repository; goes with step 8 onward
+Course handout, *Monitoring the cart-pole from Matlab*, 10 Dec 2026; `handouts/matlab_monitoring.pdf` (and `.md`); goes with step 8 onward
 
 - Overview
 - The serial protocol
@@ -96,7 +97,7 @@ Course handout, *Monitoring the cart-pole from Matlab*, 10 Dec 2026; not in this
 
 ### 5. Updating the pendulum bearings
 
-Course handout, *Updating the pendulum bearings*, 16 Dec 2026; not in this repository; goes with steps 8 and 10
+Course handout, *Updating the pendulum bearings*, 16 Dec 2026; `handouts/pendulum_bearings.pdf` (and `.md`); goes with steps 8 and 10
 
 - The pivot today
 - Diagnose first: bearings or air?
@@ -174,7 +175,7 @@ PDF, `cartpole_pid_step_walkthrough.pdf`, 7 pages; companion to section 11.5.1
 
 ### 10. LQR for the Cartpole: From Theory to Gains
 
-Course handout, *LQR for the Cartpole: From Theory to Gains*, 5 Dec 2026; not in this repository; goes with step 11
+Course handout, *LQR for the Cartpole: From Theory to Gains*, 5 Dec 2026; `handouts/lqr_theory_to_gains.pdf` (and `.md`); goes with step 11
 
 - Overview
 - Part 1: LQR in general
@@ -240,7 +241,7 @@ PDF, `cartpole_rl_troubleshooting.pdf`, 5 pages
 
 ### 13. Cart-pole RL training setup
 
-Course handout, *Cart-pole RL training setup, and adapting it to a walking hexapod*, 10 Dec 2026; not in this repository; goes with steps 12 and 13
+Course handout, *Cart-pole RL training setup, and adapting it to a walking hexapod*, 10 Dec 2026; `handouts/rl_training_setup_hexapod.pdf` (and `.md`); goes with steps 12 and 13
 
 - Overview
 - The pipeline at a glance
@@ -254,7 +255,7 @@ Course handout, *Cart-pole RL training setup, and adapting it to a walking hexap
 
 ### 14. How the cart-pole RL training evolved
 
-Course handout, *How the cart-pole RL training evolved*, 10 Dec 2026, updated 17 Dec 2026; not in this repository; goes with steps 12 to 14
+Course handout, *How the cart-pole RL training evolved*, 10 Dec 2026, updated 17 Dec 2026; `handouts/rl_training_history.pdf` (and `.md`); goes with steps 12 to 14
 
 - Overview
 - Starting point: the guide recipes
@@ -295,7 +296,7 @@ PDF, `cartpole_rl_deploy_guide.pdf`, 12 pages
 
 ### 16. Closing the cart-pole sim-to-real gap
 
-Course handout, *Closing the cart-pole sim-to-real gap*, 3 Dec 2026; not in this repository; goes with step 13
+Course handout, *Closing the cart-pole sim-to-real gap*, 3 Dec 2026; `handouts/sim_to_real_gap.pdf` (and `.md`); goes with step 13
 
 - Where the gap is now
 - Training further on real data
@@ -305,7 +306,7 @@ Course handout, *Closing the cart-pole sim-to-real gap*, 3 Dec 2026; not in this
 
 ### 17. Residual RL for the Cartpole: Teaching a Correction on Real Data
 
-Course handout, *Residual RL for the Cartpole: Teaching a Correction on Real Data*, 9 Dec 2026; not in this repository; goes with step 13
+Course handout, *Residual RL for the Cartpole: Teaching a Correction on Real Data*, 9 Dec 2026; `handouts/residual_rl.pdf` (and `.md`); goes with step 13
 
 - Why a residual
 - Acronyms and terms
