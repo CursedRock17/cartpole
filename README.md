@@ -8,6 +8,7 @@ model verification, PID and reinforcement learning, sim-to-real, on an ESP32 car
 | `cartpole_sim/` | What students get: the Python code, the firmware, and the PDF guides in `documents/`. `instructor/` holds the solutions and the trained example networks. |
 | `analysis/` | Instructor analyses behind the handouts, with their scripts and figures (e.g. `pole_locations/`: how the 16 Dec 2026 pendulum rebuild moves the open- and closed-loop poles). |
 | `docs_build/` | The scripts that build or edit the PDFs in `cartpole_sim/documents/` (reportlab and PyMuPDF). |
+| `RECOMMENDED.md` | Which network, firmware and settings to use on the real cart-pole (v3 + swing net I since 17 Dec 2026). Earlier versions are in `cartpole_sim/instructor/archive/`. |
 | `PROJECT_BRIEF.md` | The state of the project, its conventions, key decisions and open threads. Start here. |
 
 The student download is the `cartpole_sim/` folder zipped. Keep `instructor/` out of what
@@ -253,7 +254,7 @@ Course handout, *Cart-pole RL training setup, and adapting it to a walking hexap
 
 ### 14. How the cart-pole RL training evolved
 
-Course handout, *How the cart-pole RL training evolved*, 10 Dec 2026; not in this repository; goes with steps 12 to 14
+Course handout, *How the cart-pole RL training evolved*, 10 Dec 2026, updated 17 Dec 2026; not in this repository; goes with steps 12 to 14
 
 - Overview
 - Starting point: the guide recipes
@@ -273,6 +274,7 @@ Course handout, *How the cart-pole RL training evolved*, 10 Dec 2026; not in thi
   - Swing net C (folder measured_v3): first all-RL success
   - Swing net D: too many new terms
   - Swing net E: one targeted term, the working swing-up
+- Rebuilt pendulum: from swing net E to swing net I
 - Lessons and exercises
 
 ### 15. Step 13: Running the Trained Network on the Real Cart-Pole

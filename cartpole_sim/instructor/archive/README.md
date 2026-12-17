@@ -10,8 +10,8 @@ here is used by the solved firmware. The current versions are:
 | Settings | `THETA_TRIM -0.0171`, `SW_CATCH_OMEGA 1.5`, PID catch | `../firmware/cartpole_fw_solved/config.h` |
 
 Each folder below keeps its own README.txt with the recipe and the full results. The
-longer story, with plots, is in the handout "Training history: from the guide recipe to
-v3 and swing net I".
+longer story, with plots, is in the handout "How the cart-pole RL training evolved" (section "Rebuilt pendulum:
+from swing net E to swing net I" covers F to I).
 
 ## Balancing network: guide recipe to v3
 
