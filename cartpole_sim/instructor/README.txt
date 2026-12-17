@@ -20,30 +20,33 @@ FILES
   quantize_policy.py        Deployment guide "quantize it yourself" (--sweep)
 
   A ready-to-flash firmware:
-  firmware/cartpole_fw_solved/   The full sketch with the solved balance_pid.h,
-                            swingup.h, the trained_example balancing network
-                            and the trained_swing_C swing-up network. Open
+  firmware/cartpole_fw_solved/   The full sketch (firmware 1.4.1) with the solved
+                            balance_pid.h, swingup.h and the trained_example
+                            networks (v3 + swing net I). config.h is set up for the
+                            reference cart-pole as rebuilt on 16 Dec 2026
+                            (THETA_TRIM -0.0171, SW_CATCH_OMEGA 1.5). Open
                             cartpole_fw_solved.ino in the Arduino IDE. Good for
                             checking the hardware before students' code exists.
-                            Retrain and re-export once the model is verified.
 
-  trained_example/          The course networks, tested on the reference cart-pole
-                            (README.txt there has the real-cart results):
-      balancing: trained_friction_v3 (NN_ID 5f492800, 6 inputs with int_x)
+  trained_example/          THE COURSE NETWORKS (README.txt there has the
+                            real-cart results and settings):
+      balancing: v3 (NN_ID 5f492800, 6 inputs with int_x)
           best_model.zip, policy_weights.npz, nn_policy.h, policy_test_vectors.h
-      swing-up: swing net E
+      swing-up: swing net I (first weight 3.57284285e-02)
           swing_model.zip, swing_weights.npz, nn_swing.h, swing_test_vectors.h
-  trained_example_original/ The earlier 5-input balancing network (cf3e7600) and
-                            swing-up network, trained before the pivot friction
-                            and big-swing damping were measured.
-  trained_swing_C/, _D/, _E/  Swing-up networks C, D and E (recipes and real-cart
-                            results in each README.txt).
-  trained_swing_I/          Swing-up network for the REBUILT pendulum (16 Dec 2026:
-                            low-friction pivot, end mass 20 g at 270 mm); real
-                            cart 2 of 2. Recipe and F-G-H-I history in its README.
-  reference_model_new_pendulum/  The reference model with that end mass (period
-                            0.9851 s vs measured 0.9856 s). See RECOMMENDED.md
-                            in the repository root for which versions to use.
+  trained_friction_v3/      Recipe (finetune.py, score.py) of the balancing network.
+  trained_swing_I/          Recipe (env copy, ft_swing.py) of the swing-up network.
+  reference_model_new_pendulum/  The reference model of the rebuilt pendulum (end
+                            mass 20 g at 270 mm; period 0.9851 s vs measured
+                            0.9856 s). reference_model/ is the original pendulum.
+  residual_rl/              Residual RL on the real cart (firmware 1.4.x).
+  fit_from_logs.py          Fits the model delays to real balancing logs.
+  archive/                  Every earlier network (balancing cf3e7600 to v2 and v4;
+                            swing-up original, A, C, D, E, F, G, H), each with its
+                            README, and archive/README.md: how each one led to the
+                            next. Swing net E is still the one for a cart-pole with
+                            the ORIGINAL pendulum.
+  See RECOMMENDED.md in the repository root for which versions to use.
 
 Run a solution from the main folder without copying it, e.g.
     python instructor/pid_balance.py --plot      (or --push, --gains ..., ...)

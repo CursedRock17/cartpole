@@ -1,6 +1,6 @@
 # Cart-pole module: project brief
 
-The state of the cart-pole course material as of 3 December 2026, for starting new
+The state of the cart-pole course material as of 3 December 2026 (networks and versions updated 17 December 2026), for starting new
 conversations without the full history.
 
 Everything lives in the private GitHub repository `williammalatesta-maker/cartpole`:
@@ -131,29 +131,36 @@ board's network differs from the local `policy_weights.npz`.
 5. Reward-weight changes alone did not give PID-like gains; gentler, rarer training
    pushes moved them closest (v3). The jitter tracks kd, which stays near 11.
 
-**Networks in `instructor/`:**
+**Course networks (since 17 Dec 2026):** balancing **v3** (5f492800) and swing-up
+**swing net I**, both in `instructor/trained_example/` and the solved firmware, with
+`THETA_TRIM -0.0171`, `SW_CATCH_OMEGA 1.5` and the PID catching. Swing net I is for the
+rebuilt pendulum (16 Dec 2026: low-friction pivot, end mass 20 g at 270 mm; model in
+`instructor/reference_model_new_pendulum/`). Which versions to use is in
+[RECOMMENDED.md](RECOMMENDED.md).
 
-| Folder | NN_ID | Inputs | Notes |
+| Folder (in `instructor/`) | NN_ID | Inputs | Notes |
 |---|---|---|---|
-| `trained_example` | 5f492800 | 6 | course network since 10 Dec: copy of v3, in the solved firmware with swing net E |
-| `trained_example_original` | cf3e7600 | 5 | the previous course network; sways 7.6 mm on the real cart |
-| `trained_integral` | 5ba75e4c | 6 | sways like trained_example (7.1 mm real) |
-| `trained_friction_experimental` | ee61b01a | 6 | real: sway 0.5 mm, jitter high; sim pushes 3/20 |
-| `trained_friction_v2` | 0d5031b5 | 6 | W_JERK 2.0, wider delay spread; sim sway 1.7 mm, pushes 18/20; kp 74, kd 11.2 |
-| `trained_friction_v3` | 5f492800 | 6 | v2 + gentler, rarer pushes; kp 60, kd 11.5, kdx/kpx 0.79; real: sway 0.97 mm, jitter 0.31, kick margin 6 |
+| `trained_example` | 5f492800 | 6 | course networks: v3 + swing net I, in the solved firmware |
+| `trained_friction_v3` | 5f492800 | 6 | v3's recipe: v2 + gentler, rarer pushes; kp 60, kd 11.5, kdx/kpx 0.79; real: sway 0.97 mm, jitter 0.31, kick margin 6 |
+| `trained_swing_I` | | | swing net I's recipe (E -> F -> G -> H -> I on the rebuilt pendulum) |
+| `archive/trained_example_original` | cf3e7600 | 5 | the first course network; sways 7.6 mm on the real cart |
+| `archive/trained_integral` | 5ba75e4c | 6 | sways like it (7.1 mm real) |
+| `archive/trained_friction_experimental` | ee61b01a | 6 | real: sway 0.5 mm, jitter high; sim pushes 3/20 |
+| `archive/trained_friction_v2` | 0d5031b5 | 6 | W_JERK 2.0, wider delay spread; real sway 7.6 mm |
+| `archive/trained_friction_v4` | 4567f7f8 | 6 | W_JERK 50: real jitter 0.10 but sway 6.3 mm |
+| `archive/trained_swing_A`, `_C` to `_H` | | | earlier swing-up nets; E is still the one for the original pendulum |
 
-Each folder's README has its recipe; `finetune.py` and `score.py` are in v2 and v3.
-
-**Swing-up for the rebuilt pendulum (16 Dec 2026):** `trained_swing_I` (low-friction
-pivot, end mass 20 g at 270 mm), with `reference_model_new_pendulum/`. Which versions
-to use, and the merge plan for the open PRs, are in [RECOMMENDED.md](RECOMMENDED.md).
+`archive/README.md` tells how each network led to the next.
 
 ## Open threads
 
 - **Done (3-10 Dec):** v2 and v3 tested on the real cart. v2 swayed 7.6 mm; v3 0.97 mm
   (jitter 0.31, kick margin 6). Cutting jitter (W_JERK 50, `trained_friction_v4`, PR #1)
   gave PID-level jitter (0.10) but 6.3 mm sway. v3 became `trained_example` with its
-  jitter left as is, and swing net E its swing-up network.
+  jitter left as is, and swing net E its swing-up network; on 17 Dec swing net I
+  replaced E (rebuilt pendulum) and the earlier networks moved to `instructor/archive/`.
+- The hand-written swing-up's `E_AIM` 1.15 and the rebuilt pendulum's numbers in the
+  solved `swingup.h` (M_PEND, L_CG, I_PIVOT) are not in the repo yet.
 - Still open: whether the friction fine-tune (small exploration noise on stiff friction)
   belongs in the RL guide.
 - Firmware 1.3.8/1.3.9 builds were checked on the real board by the user; no ESP32
