@@ -38,6 +38,12 @@ FILES
                             and big-swing damping were measured.
   trained_swing_C/, _D/, _E/  Swing-up networks C, D and E (recipes and real-cart
                             results in each README.txt).
+  trained_swing_I/          Swing-up network for the REBUILT pendulum (16 Dec 2026:
+                            low-friction pivot, end mass 20 g at 270 mm); real
+                            cart 2 of 2. Recipe and F-G-H-I history in its README.
+  reference_model_new_pendulum/  The reference model with that end mass (period
+                            0.9851 s vs measured 0.9856 s). See RECOMMENDED.md
+                            in the repository root for which versions to use.
 
 Run a solution from the main folder without copying it, e.g.
     python instructor/pid_balance.py --plot      (or --push, --gains ..., ...)

@@ -144,6 +144,10 @@ board's network differs from the local `policy_weights.npz`.
 
 Each folder's README has its recipe; `finetune.py` and `score.py` are in v2 and v3.
 
+**Swing-up for the rebuilt pendulum (16 Dec 2026):** `trained_swing_I` (low-friction
+pivot, end mass 20 g at 270 mm), with `reference_model_new_pendulum/`. Which versions
+to use, and the merge plan for the open PRs, are in [RECOMMENDED.md](RECOMMENDED.md).
+
 ## Open threads
 
 - **Done (3-10 Dec):** v2 and v3 tested on the real cart. v2 swayed 7.6 mm; v3 0.97 mm
