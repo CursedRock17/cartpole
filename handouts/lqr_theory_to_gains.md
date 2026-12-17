@@ -32,13 +32,13 @@ Getting from the plant box to ẋ = Ax + Bu takes four steps.
 2. **Choose the state.** Each second-order coordinate needs its position and its velocity to predict the future: x = \[x, v, θ, ω\], with input u = a.
 3. **Rewrite as first-order equations.** One equation per state gives the nonlinear model ẋ = f(x, u):
 
-```latex
+```math
 \dot x = v, \qquad \dot v = a, \qquad \dot\theta = \omega, \qquad \dot\omega = \frac{g\sin\theta - a\cos\theta}{l_e}
 ```
 
 4. **Linearize about the operating point.** Upright and at rest (x = v = θ = ω = 0, a = 0) is an equilibrium, because f = 0 there. Near it, a first-order Taylor expansion keeps only the slopes, and the slopes form A and B:
 
-```latex
+```math
 A = \left.\frac{\partial f}{\partial \mathbf{x}}\right|_{0}, \qquad B = \left.\frac{\partial f}{\partial u}\right|_{0}, \qquad \frac{\partial \dot\omega}{\partial \theta}\Big|_0 = \frac{g}{l_e}, \qquad \frac{\partial \dot\omega}{\partial a}\Big|_0 = -\frac{1}{l_e}
 ```
 
@@ -48,7 +48,7 @@ Every other slope is 0 or 1, which gives the A and B written out in Part 2. From
 
 A state-space model collects every quantity needed to predict the future into a state vector **x**, and writes the dynamics as first-order equations. Near an operating point most systems are well described by a linear model:
 
-```latex
+```math
 \dot{\mathbf{x}} = A\,\mathbf{x} + B\,u
 ```
 
@@ -56,7 +56,7 @@ A (n × n) says how the state evolves on its own. B (n × m) says how the input 
 
 **State feedback** uses the whole state to choose the input, with one gain per state:
 
-```latex
+```math
 u = -K\,\mathbf{x} \quad\Rightarrow\quad \dot{\mathbf{x}} = (A - BK)\,\mathbf{x}
 ```
 
@@ -66,7 +66,7 @@ The closed-loop poles are the eigenvalues of A − BK. If the system is *control
 
 LQR picks the K that minimizes a cost added up over the whole future:
 
-```latex
+```math
 J = \int_0^{\infty} \left( \mathbf{x}^{\mathsf T} Q\,\mathbf{x} + u^{\mathsf T} R\,u \right) dt
 ```
 
@@ -80,13 +80,13 @@ Only the *ratio* of Q to R matters. Multiplying both by 10 gives exactly the sam
 
 For a linear model and a quadratic cost, the optimal controller is always linear state feedback, u = −Kx, with
 
-```latex
+```math
 K = R^{-1} B^{\mathsf T} P
 ```
 
 where P is the symmetric positive-definite solution of the **continuous algebraic Riccati equation (CARE)**:
 
-```latex
+```math
 A^{\mathsf T} P + P A - P B R^{-1} B^{\mathsf T} P + Q = 0
 ```
 
@@ -94,7 +94,7 @@ P has a meaning worth remembering: the minimum cost from any starting state x₀
 
 **Discrete time.** The real controller runs every Ts = 5 ms. For a sampled system xₖ₊₁ = A\_d xₖ + B\_d uₖ the cost becomes a sum, and the discrete algebraic Riccati equation (DARE) gives
 
-```latex
+```math
 K_d = (R + B_d^{\mathsf T} P B_d)^{-1} B_d^{\mathsf T} P A_d
 ```
 
@@ -104,7 +104,7 @@ At 200 Hz the continuous and discrete gains differ by a few percent, but designi
 
 Take ẋ = a x + u, with a > 0 (unstable), and cost weights q and r. The CARE is a scalar quadratic, 2aP − P²/r + q = 0, so
 
-```latex
+```math
 P = r\left(a + \sqrt{a^2 + q/r}\right), \qquad K = \frac{P}{r} = a + \sqrt{a^2 + q/r}, \qquad a - K = -\sqrt{a^2 + q/r}
 ```
 
@@ -131,7 +131,7 @@ Three lessons carry straight over to the cart-pole:
 
 The state is the four numbers every course controller already reads (student guide section 4.2, PID guide section 11.1):
 
-```latex
+```math
 \mathbf{x} = \begin{bmatrix} x & v & \theta & \omega \end{bmatrix}^{\mathsf T}, \qquad u = a
 ```
 
@@ -151,7 +151,7 @@ Textbooks and Gymnasium push the cart with a force F, which couples the cart and
 
 Riding on the cart, the pendulum feels gravity and a backward pseudo-force m·a at its center of mass. Taking moments about the pivot and dividing by m·l\_cg (PID guide section 11.1):
 
-```latex
+```math
 l_e\,\ddot\theta = g\sin\theta - a\cos\theta, \qquad l_e = \frac{I}{m\,l_{cg}}
 ```
 
@@ -161,7 +161,7 @@ l\_e is the equivalent length: the length of a point-mass pendulum that swings t
 
 LQR needs a linear model. Near θ = 0, sin θ ≈ θ and cos θ ≈ 1 (both under 1% error up to about 8°), which gives l\_e·θ̈ = g·θ − a. Writing each state's rate of change:
 
-```latex
+```math
 \frac{d}{dt}\begin{bmatrix} x \\ v \\ \theta \\ \omega \end{bmatrix}
 = \underbrace{\begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & g/l_e & 0 \end{bmatrix}}_{A}
 \begin{bmatrix} x \\ v \\ \theta \\ \omega \end{bmatrix}
@@ -182,7 +182,7 @@ With l\_e = 0.20 m, g/l\_e = 49.05 s⁻² and −1/l\_e = −5 m⁻¹.
 
 The RL reward in section 12.4 of the RL guide penalizes 0.5(θ/0.2 rad)², 0.3(x/0.1 m)² and 0.05a² every step. Those are quadratic penalties on the state and the input, which is exactly an LQR cost. Read off the weights:
 
-```latex
+```math
 Q = \mathrm{diag}\!\left(\tfrac{0.3}{0.1^2},\ 0,\ \tfrac{0.5}{0.2^2},\ 0\right) = \mathrm{diag}(30,\ 0,\ 12.5,\ 0), \qquad R = 0.05
 ```
 
@@ -235,7 +235,7 @@ K (discrete, 5 ms): [[-23.17 -14.18 -52.37  -7.17]]
 
 With u = −Kx, the discrete gain becomes a control law in the same shape as the PID's angle loop:
 
-```latex
+```math
 a = 23.2\,x + 14.2\,v + 52.4\,\theta + 7.2\,\omega \quad [\text{m/s}^2]
 ```
 
@@ -278,7 +278,7 @@ On the course's stepper cart, the angle offset is the one that matters. Rail fri
 
 Add a fifth state z = ∫x dt, so ż = x, and solve the same LQR problem on the larger system:
 
-```latex
+```math
 \frac{d}{dt}\begin{bmatrix} x \\ v \\ \theta \\ \omega \\ z \end{bmatrix}
 = \begin{bmatrix} 0 & 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 & 0 \\ 0 & 0 & g/l_e & 0 & 0 \\ 1 & 0 & 0 & 0 & 0 \end{bmatrix}
 \begin{bmatrix} x \\ v \\ \theta \\ \omega \\ z \end{bmatrix}
@@ -288,7 +288,7 @@ Add a fifth state z = ∫x dt, so ż = x, and solve the same LQR problem on the 
 
 The Riccati solve returns five gains, and the control law gains one term:
 
-```latex
+```math
 a = K_x x + K_v v + K_\theta \theta + K_\omega \omega + K_z z
 ```
 
@@ -358,7 +358,7 @@ All three controllers in this course do one job: every 5 ms they turn x, v, θ a
 
 Substitute the position loop into the angle loop (ignoring the integrals and the θ\_ref clamp):
 
-```latex
+```math
 a = K_p(\theta - \theta_{ref}) + K_d\,\omega,\quad \theta_{ref} = -(K_{px}x + K_{dx}v)
 \;\Rightarrow\; a = K_pK_{px}\,x + K_pK_{dx}\,v + K_p\,\theta + K_d\,\omega
 ```

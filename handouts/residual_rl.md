@@ -45,7 +45,7 @@ The top half runs every 5 ms on the cart: v3 and the residual both read the same
 
 The residual sees exactly what v3 sees and outputs one number between −1 and 1. The firmware scales it by RES\_A\_MAX = 2 m/s² and adds it to v3's command, which v3 scales by A\_MAX = 15 m/s²:
 
-```latex
+```math
 a = 15\,\pi_{\text{base}}(o) + 2\,\big(\pi_{\text{res}}(o) + n\big), \qquad |a| \le 15\ \text{m/s}^2
 ```
 
@@ -66,7 +66,7 @@ The zero start matters. In round 1 the cart runs plain v3, so the first real dat
 
 The reward is the one v3 was trained with, with one weight raised so the slow sway costs more. With a the applied command divided by 15:
 
-```latex
+```math
 r = 1 - 0.5\left(\frac{\theta}{0.2}\right)^2 - w_c\left(\frac{x}{0.1}\right)^2 - 0.05\,a^2 - 2\,(a - a_{\text{prev}})^2
 ```
 
@@ -104,13 +104,13 @@ Every batch of 256 transitions is part simulated, part real. The real share star
 
 The critic learns to predict reward-to-go. Its target uses the smaller of two critics and a noisy target action, which keeps it from overestimating:
 
-```latex
+```math
 y = r + \gamma\,(1 - d)\,\min_{i=1,2} Q'_i\big(o',\ \pi'_{\text{res}}(o') + \epsilon\big)
 ```
 
 Every second update the residual (the actor) is trained to maximize the critic while staying close to the action a that was actually taken in the data:
 
-```latex
+```math
 L_{\text{actor}} = -\,\alpha\,\frac{Q(o, \pi_{\text{res}}(o))}{\text{mean}\,|Q|} + \big(\pi_{\text{res}}(o) - a\big)^2
 ```
 
