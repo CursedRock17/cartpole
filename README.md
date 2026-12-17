@@ -14,7 +14,7 @@ students receive.
 
 ## Table of contents
 
-The course has 18 documents: 11 PDF guides in `cartpole_sim/documents/` and 7 handouts, listed in course order. Handouts are cited by a short code; the full citations are under [References](#references). Each heading below is one document, and the items under it are its sections. PDF page numbers are in parentheses, counting the cover as page 1.
+The course has 18 documents: 11 PDF guides in `cartpole_sim/documents/` and 7 handouts, listed in course order. Handouts are cited by title; they are not in this repository. Each heading below is one document, and the items under it are its sections. PDF page numbers are in parentheses, counting the cover as page 1.
 
 ### 1. Cart-Pole Student Guide, steps 1 to 14
 
@@ -77,7 +77,7 @@ PDF, `cartpole_firmware_reference.pdf`, 10 pages; reference for steps 8 to 14
 
 ### 4. Monitoring the cart-pole from Matlab
 
-Handout, cited as [MAT]; goes with step 8 onward
+Course handout, *Monitoring the cart-pole from Matlab*, 10 Dec 2026; not in this repository; goes with step 8 onward
 
 - Overview
 - The serial protocol
@@ -94,7 +94,7 @@ Handout, cited as [MAT]; goes with step 8 onward
 
 ### 5. Updating the pendulum bearings
 
-Handout, cited as [BRG]; goes with steps 8 and 10
+Course handout, *Updating the pendulum bearings*, 16 Dec 2026; not in this repository; goes with steps 8 and 10
 
 - The pivot today
 - Diagnose first: bearings or air?
@@ -172,7 +172,7 @@ PDF, `cartpole_pid_step_walkthrough.pdf`, 7 pages; companion to section 11.5.1
 
 ### 10. LQR for the Cartpole: From Theory to Gains
 
-Handout, cited as [LQR]; goes with step 11
+Course handout, *LQR for the Cartpole: From Theory to Gains*, 5 Dec 2026; not in this repository; goes with step 11
 
 - Overview
 - Part 1: LQR in general
@@ -238,7 +238,7 @@ PDF, `cartpole_rl_troubleshooting.pdf`, 5 pages
 
 ### 13. Cart-pole RL training setup
 
-Handout, cited as [TRN]; goes with steps 12 and 13
+Course handout, *Cart-pole RL training setup, and adapting it to a walking hexapod*, 10 Dec 2026; not in this repository; goes with steps 12 and 13
 
 - Overview
 - The pipeline at a glance
@@ -249,14 +249,10 @@ Handout, cited as [TRN]; goes with steps 12 and 13
 - Sim-to-real
 - Exercises
 - Sources
-- Appendix A: Adapting the setup to a walking hexapod
-  - What stays the same
-  - What must change
-  - Side-by-side summary
 
 ### 14. How the cart-pole RL training evolved
 
-Handout, cited as [HIS]; goes with steps 12 to 14
+Course handout, *How the cart-pole RL training evolved*, 10 Dec 2026; not in this repository; goes with steps 12 to 14
 
 - Overview
 - Starting point: the guide recipes
@@ -296,7 +292,7 @@ PDF, `cartpole_rl_deploy_guide.pdf`, 12 pages
 
 ### 16. Closing the cart-pole sim-to-real gap
 
-Handout, cited as [S2R]; goes with step 13
+Course handout, *Closing the cart-pole sim-to-real gap*, 3 Dec 2026; not in this repository; goes with step 13
 
 - Where the gap is now
 - Training further on real data
@@ -306,7 +302,7 @@ Handout, cited as [S2R]; goes with step 13
 
 ### 17. Residual RL for the Cartpole: Teaching a Correction on Real Data
 
-Handout, cited as [RES]; goes with step 13
+Course handout, *Residual RL for the Cartpole: Teaching a Correction on Real Data*, 9 Dec 2026; not in this repository; goes with step 13
 
 - Why a residual
 - Acronyms and terms
@@ -342,181 +338,163 @@ PDF, `cartpole_swingup_challenge.pdf`, 10 pages
 
 The swing-up PDF prints 14.9.4 and 14.9.5 twice, on pages 9 and 10, with different catch results (48 of 50 versus 40 of 50). One version should be removed.
 
+### Appendix A. Adapting the RL training setup to a walking hexapod
+
+Part of the course handout *Cart-pole RL training setup, and adapting it to a walking hexapod* (10 Dec 2026); optional extension to steps 12 and 13
+
+- Hexapod: what stays the same
+- Hexapod: what must change
+- Side-by-side summary
+
 ## Index
 
-Each entry gives the main pages where a topic is explained, not every mention. PDF guides are shortened as follows; handouts use their citation codes from [References](#references).
-
-| Code | Document |
-| --- | --- |
-| SG | Student Guide (steps 1 to 14) |
-| BG | Build Guide (step 8) |
-| FW | Inside the Firmware |
-| MV | Model Verification (step 10) |
-| SR | Is the Simulation Right? (steps 10 and 13) |
-| PID | Balancing with PID (step 11) |
-| WT | Writing step(): a Walkthrough (11.5.1) |
-| RL | Teaching a Network to Balance (step 12) |
-| TR | When the Network Won’t Learn (step 12) |
-| DEP | Running the Trained Network on the Real Cart-Pole (step 13) |
-| SU | Swing It Up (step 14) |
+Each entry gives the main pages where a topic is explained, not every mention. Page numbers are PDF pages; handouts are cited by title.
 
 **A**
 
-- A_MAX (acceleration limit): PID 9; WT 5; FW 9; DEP 10
-- Actions, RL: RL 4
-- Arduino IDE: BG 4 to 6; DEP 6
-- AS5600 encoder: SG 10; BG 2 to 5; FW 8
+- A_MAX (acceleration limit): PID Guide, p. 9; step() Walkthrough, p. 5; Inside the Firmware, p. 9; RL Deploy Guide, p. 10
+- Actions, RL: RL Guide, p. 4
+- Arduino IDE: Build Guide, pp. 4 to 6; RL Deploy Guide, p. 6
+- AS5600 encoder: Student Guide, p. 10; Build Guide, pp. 2 to 5; Inside the Firmware, p. 8
 
 **B**
 
-- Bearings, pendulum pivot: [BRG]
-- Bill of materials: BG 2
+- Bearings, pendulum pivot: *Updating the pendulum bearings* (handout)
+- Bill of materials: Build Guide, p. 2
 
 **C**
 
-- Calibrating directions and zeros: BG 8
-- cartpole.xml: SG 5, 8, 10 to 11; MV 5; SR 2
-- CartPole class: SG 12
-- Catch after swing-up: SU 4, 9; FW 6 to 7
-- catchable(): FW 7; SU 8
-- check_env.py: TR 1; RL 12
-- Clamps and limits in the PID: WT 5
-- compare_controllers.py: DEP 9; SR 5
-- config.h: BG 4; FW 9; MV 12; SR 2
-- controlStep(): FW 3
+- Calibrating directions and zeros: Build Guide, p. 8
+- cartpole.xml: Student Guide, pp. 5, 8, 10 to 11; Model Verification, p. 5; Is the Simulation Right?, p. 2
+- CartPole class: Student Guide, p. 12
+- Catch after swing-up: Swing It Up, pp. 4, 9; Inside the Firmware, pp. 6 to 7
+- catchable(): Inside the Firmware, p. 7; Swing It Up, p. 8
+- check_env.py: When the Network Won't Learn, p. 1; RL Guide, p. 12
+- Clamps and limits in the PID: step() Walkthrough, p. 5
+- compare_controllers.py: RL Deploy Guide, p. 9; Is the Simulation Right?, p. 5
+- config.h: Build Guide, p. 4; Inside the Firmware, p. 9; Model Verification, p. 12; Is the Simulation Right?, p. 2
+- controlStep(): Inside the Firmware, p. 3
 
 **D**
 
-- Delay, sensor and command: SR 3
-- Domain randomization: RL 8; SU 7
+- Delay, sensor and command: Is the Simulation Right?, p. 3
+- Domain randomization: RL Guide, p. 8; Swing It Up, p. 7
 
 **E**
 
-- Energy, swing-up: SU 3
-- Exporting the network: DEP 5
+- Energy, swing-up: Swing It Up, p. 3
+- Exporting the network: RL Deploy Guide, p. 5
 
 **F**
 
-- Fine-tuning on real data: [S2R]; [RES]
-- Firmware files: FW 2
-- Firmware modes: FW 4
-- fit_frequency.py: SR 3 to 4
-- fit_stall.py: MV 9
-- fit_swing.py: MV 6 to 8
-- Force budget: MV 8
-- Free swing test: MV 6
-- Frequency test: SR 3 to 5
-- frictionloss: SG 7 to 8; MV 7 to 8
+- Fine-tuning on real data: *Closing the cart-pole sim-to-real gap* (handout); *Residual RL for the Cartpole: Teaching a Correction on Real Data* (handout)
+- Firmware files: Inside the Firmware, p. 2
+- Firmware modes: Inside the Firmware, p. 4
+- fit_frequency.py: Is the Simulation Right?, pp. 3 to 4
+- fit_stall.py: Model Verification, p. 9
+- fit_swing.py: Model Verification, pp. 6 to 8
+- Force budget: Model Verification, p. 8
+- Free swing test: Model Verification, p. 6
+- Frequency test: Is the Simulation Right?, pp. 3 to 5
+- frictionloss: Student Guide, pp. 7 to 8; Model Verification, pp. 7 to 8
 
 **H**
 
-- Handover, swing-up to balance: FW 6; SU 4
-- Hexapod, adapting the training: [TRN], Appendix A
-- Homing: BG 9; FW 7
+- Handover, swing-up to balance: Inside the Firmware, p. 6; Swing It Up, p. 4
+- Hexapod, adapting the training: [Appendix A](#appendix-a-adapting-the-rl-training-setup-to-a-walking-hexapod)
+- Homing: Build Guide, p. 9; Inside the Firmware, p. 7
 
 **I**
 
-- Inertia, pendulum: SG 8; MV 4 to 6
-- Integral term: PID 7; WT 4
+- Inertia, pendulum: Student Guide, p. 8; Model Verification, pp. 4 to 6
+- Integral term: PID Guide, p. 7; step() Walkthrough, p. 4
 
 **J**
 
-- Jitter: SR 6
+- Jitter: Is the Simulation Right?, p. 6
 
 **K**
 
-- Kick ladder: DEP 9 to 10; SR 5 to 6
+- Kick ladder: RL Deploy Guide, pp. 9 to 10; Is the Simulation Right?, pp. 5 to 6
 
 **L**
 
-- Longer rails: SR 7
-- loop(), 200 Hz: FW 3
-- LQR and LQI: [LQR]
+- Longer rails: Is the Simulation Right?, p. 7
+- loop(), 200 Hz: Inside the Firmware, p. 3
+- LQR and LQI: *LQR for the Cartpole: From Theory to Gains* (handout)
 
 **M**
 
-- Masses, measuring: MV 3 to 4
-- Matlab tools: [MAT]
-- mlp.h: FW 6; DEP 5
-- Motor model: SG 9; MV 5
-- MuJoCo: SG 4 to 11
+- Masses, measuring: Model Verification, pp. 3 to 4
+- Matlab tools: *Monitoring the cart-pole from Matlab* (handout)
+- mlp.h: Inside the Firmware, p. 6; RL Deploy Guide, p. 5
+- Motor model: Student Guide, p. 9; Model Verification, p. 5
+- MuJoCo: Student Guide, pp. 4 to 11
 
 **N**
 
-- Neural network policy: RL 6
-- nn_policy.h: FW 6; DEP 5 to 6
-- nn_swing.h: FW 6; SU 8 to 9
-- Noise, sensor: SR 2
+- Neural network policy: RL Guide, p. 6
+- nn_policy.h: Inside the Firmware, p. 6; RL Deploy Guide, pp. 5 to 6
+- nn_swing.h: Inside the Firmware, p. 6; Swing It Up, pp. 8 to 9
+- Noise, sensor: Is the Simulation Right?, p. 2
 
 **O**
 
-- Observations, RL: RL 3
+- Observations, RL: RL Guide, p. 3
 
 **P**
 
-- PID angle loop: PID 6; WT 6
-- PID position loop: PID 7; WT 5
-- pid_balance.py: PID 9; WT 1
-- Pivot friction: MV 6 to 8; SR 2
-- PPO: RL 8 to 9
-- Pulley radius: MV 2
+- PID angle loop: PID Guide, p. 6; step() Walkthrough, p. 6
+- PID position loop: PID Guide, p. 7; step() Walkthrough, p. 5
+- pid_balance.py: PID Guide, p. 9; step() Walkthrough, p. 1
+- Pivot friction: Model Verification, pp. 6 to 8; Is the Simulation Right?, p. 2
+- PPO: RL Guide, pp. 8 to 9
+- Pulley radius: Model Verification, p. 2
 
 **Q**
 
-- Quantized weights: DEP 4
+- Quantized weights: RL Deploy Guide, p. 4
 
 **R**
 
-- Rail travel: MV 2
-- read_training.py: TR 3
-- real_cartpole.py: BG 6 to 8
-- Residual RL: [RES]
-- Reward: RL 5; TR 2; SU 7
-- Reward history: [HIS]
+- Rail travel: Model Verification, p. 2
+- read_training.py: When the Network Won't Learn, p. 3
+- real_cartpole.py: Build Guide, pp. 6 to 8
+- Residual RL: *Residual RL for the Cartpole: Teaching a Correction on Real Data* (handout)
+- Reward: RL Guide, p. 5; When the Network Won't Learn, p. 2; Swing It Up, p. 7
+- Reward history: *How the cart-pole RL training evolved* (handout)
 
 **S**
 
-- Safety checks: FW 4
-- SENSOR_DELAY and COMMAND_DELAY: SR 2 to 3
-- Shadow test: DEP 7
-- Soft limit: PID 9; SU 4
-- Speed steps: MV 10
-- StallGuard: BG 9; FW 7
-- step(), PID: PID 9; WT 1 to 7
-- Swing-up: SU 1 to 10; FW 6
-- swingup.h: FW 6; SU 2
-- Sway: PID 14
+- Safety checks: Inside the Firmware, p. 4
+- SENSOR_DELAY and COMMAND_DELAY: Is the Simulation Right?, pp. 2 to 3
+- Shadow test: RL Deploy Guide, p. 7
+- Soft limit: PID Guide, p. 9; Swing It Up, p. 4
+- Speed steps: Model Verification, p. 10
+- StallGuard: Build Guide, p. 9; Inside the Firmware, p. 7
+- step(), PID: PID Guide, p. 9; step() Walkthrough, pp. 1 to 7
+- Swing-up: Swing It Up, pp. 1 to 10; Inside the Firmware, p. 6
+- swingup.h: Inside the Firmware, p. 6; Swing It Up, p. 2
+- Sway: PID Guide, p. 14
 
 **T**
 
-- Telemetry fields: BG 6; FW 8
-- test_noise.py: SR 2
-- THETA_TRIM: FW 9; DEP 7; SR 2 to 3
-- TMC2209 driver: BG 2 to 5
-- Training, knowing when it is done: RL 10
-- Training problems: RL 12; TR 1 to 5
+- Telemetry fields: Build Guide, p. 6; Inside the Firmware, p. 8
+- test_noise.py: Is the Simulation Right?, p. 2
+- THETA_TRIM: Inside the Firmware, p. 9; RL Deploy Guide, p. 7; Is the Simulation Right?, pp. 2 to 3
+- TMC2209 driver: Build Guide, pp. 2 to 5
+- Training, knowing when it is done: RL Guide, p. 10
+- Training problems: RL Guide, p. 12; When the Network Won't Learn, pp. 1 to 5
 
 **V**
 
-- V_MAX: PID 9; WT 5; FW 9
-- VS Code setup: SG 3
+- V_MAX: PID Guide, p. 9; step() Walkthrough, p. 5; Inside the Firmware, p. 9
+- VS Code setup: Student Guide, p. 3
 
 **W**
 
-- Wiring: BG 3
+- Wiring: Build Guide, p. 3
 
 **Z**
 
-- Zero error, encoder: DEP 7; SR 1 to 2
-
-## References
-
-Handouts written for this course in the course project (December 2026). They are not in this repository.
-
-- **[BRG]** Updating the pendulum bearings. Course handout, 16 Dec 2026.
-- **[HIS]** How the cart-pole RL training evolved. Course handout, 10 Dec 2026.
-- **[LQR]** LQR for the Cartpole: From Theory to Gains. Course handout, 5 Dec 2026.
-- **[MAT]** Monitoring the cart-pole from Matlab. Course handout, 10 Dec 2026.
-- **[RES]** Residual RL for the Cartpole: Teaching a Correction on Real Data. Course handout, 9 Dec 2026.
-- **[S2R]** Closing the cart-pole sim-to-real gap. Course handout, 3 Dec 2026.
-- **[TRN]** Cart-pole RL training setup, and adapting it to a walking hexapod. Course handout, 10 Dec 2026.
+- Zero error, encoder: RL Deploy Guide, p. 7; Is the Simulation Right?, pp. 1 to 2
