@@ -21,8 +21,8 @@ FILES
 
   A ready-to-flash firmware:
   firmware/cartpole_fw_solved/   The full sketch with the solved balance_pid.h,
-                            swingup.h and the trained_example networks
-                            (balancing and swing-up). Open
+                            swingup.h, the trained_example balancing network
+                            and the trained_swing_C swing-up network. Open
                             cartpole_fw_solved.ino in the Arduino IDE. Good for
                             checking the hardware before students' code exists.
                             Retrain and re-export once the model is verified.
@@ -36,6 +36,8 @@ FILES
   trained_example_original/ The earlier 5-input balancing network (cf3e7600) and
                             swing-up network, trained before the pivot friction
                             and big-swing damping were measured.
+  trained_swing_C/, _D/, _E/  Swing-up networks C, D and E (recipes and real-cart
+                            results in each README.txt).
 
 Run a solution from the main folder without copying it, e.g.
     python instructor/pid_balance.py --plot      (or --push, --gains ..., ...)
