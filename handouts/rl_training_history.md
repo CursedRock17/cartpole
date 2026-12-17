@@ -31,7 +31,7 @@ Students train both networks with PPO (Stable-Baselines3) on the MuJoCo model, u
 
 The reward pays +1 per upright step, minus weighted penalties, and −10 for a fall:
 
-```latex
+```math
 r = 1 - 0.5\left(\frac{\theta}{0.2}\right)^2 - 0.3\left(\frac{x}{0.1}\right)^2 - 0.05\,a^2 - 0.5\,(a - a_{prev})^2
 ```
 
@@ -46,7 +46,7 @@ The guide's advice on weights: keep every upright step between 0 and +1, and cha
 
 The network only swings the pendulum up; the PID or balance network catches it once `catchable()` holds (within 0.15 rad of upright, under 1.5 rad/s, cart within 40 mm and under 0.15 m/s).
 
-```latex
+```math
 r = 1 - 0.5\,\text{energy\_gap} - 0.5\,\text{low} - 0.3\left(\frac{x}{x_{soft}}\right)^2 - 0.02\,a^2 - 0.1\,(a - a_{prev})^2
 ```
 
@@ -141,7 +141,7 @@ The swing-up failures were about energy: first too much, then too little, then t
 
 - **Change:** C fine-tuned 2M steps with **only** the rail-margin term.
 
-```latex
+```math
 r_E = r_C - 0.5\left(\frac{\max(0, |x| - 0.09)}{0.135 - 0.09}\right)^2
 ```
 

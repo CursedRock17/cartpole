@@ -19,3 +19,5 @@ The pole-location handout ("How the pendulum rebuild moves the poles") lives wit
 `analysis/pole_locations/README.md`.
 
 Exported 17 Dec 2026.
+
+Equations use GitHub's ```math blocks, so they render as formatted math on github.com. The export from the doc writes ```latex: change those to ```math after re-exporting.

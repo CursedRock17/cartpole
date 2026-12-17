@@ -25,7 +25,7 @@ The damping values are estimates. Old: the free-swing fit gave 7.03e-5, but real
 
 The unstable pole moves from +6.08 to +6.37 1/s, so a small lean now doubles in 109 ms instead of 114 ms. The course model takes cart acceleration a as its input, so cart mass never appears and the pendulum enters only through l\_e and the friction ratio c / J:
 
-```latex
+```math
 \ddot\theta = \frac{g}{l_e}\,\theta - \frac{1}{l_e}\,a - \frac{c}{J}\,\dot\theta
 \qquad\Rightarrow\qquad
 s_{1,2} = -\frac{c}{2J} \pm \sqrt{\Big(\frac{c}{2J}\Big)^2 + \frac{g}{l_e}},\quad s_{3,4} = 0
