@@ -47,6 +47,19 @@
 #define ENC_I2C_TIMEOUT_MS 2         // give up on one I2C read after this (no stalls)
 #define ENC_FAIL_COUNT 4             // this many failed reads in a row = encoder fault
 #define ENC_CHECK_HZ   10            // how often the magnet status and AGC are read
+// MPU-6050 (GY-521) on the wooden BOARD, on the same I2C bus. Optional: without it
+// everything else works as before
+#define IMU_ADDR       0x68          // AD0 low or unconnected; 0x69 if AD0 is high
+#define IMU_FAIL_COUNT 4             // this many failed reads in a row = IMU gone (never a fault)
+#define IMU_TURN_DEG   (-90)         // angle from the rail's +x to the chip's X arrow, counterclockwise
+                                     // seen from above: 0, 90, 180 or -90. -90: pin header along
+                                     // the rail, on the side away from the pendulum
+#define IMU_X_MM       0.0f          // where the IMU sits, measured from the board's CG.
+#define IMU_Y_MM       0.0f          // Reported by "imu" only: no calculation uses it yet
+#define IMU_Z_MM       0.0f
+#if IMU_TURN_DEG != 0 && IMU_TURN_DEG != 90 && IMU_TURN_DEG != 180 && IMU_TURN_DEG != -90
+#error "IMU_TURN_DEG must be 0, 90, 180 or -90"
+#endif
 
 // ---------------- Stepper ----------------
 #define FULL_STEPS     200           // 1.8 degree motor     = cartpole.py FULL_STEPS

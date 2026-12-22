@@ -55,6 +55,8 @@
 //   {"cmd":"shadow","on":1}          also run the network and report its output
 //                                    without using it (RL deployment guide)
 //   {"cmd":"enc"}                    pendulum encoder diagnostics (AS5600)
+//   {"cmd":"imu"}                    the MPU-6050 on the wooden board (optional): its six
+//                                    readings, also in telemetry as ax ay az gx gy gz
 //   {"cmd":"res_w","o":0,"u":[...]}  residual network weights (residual.h) as float32 bit
 //                                    patterns, up to 12 per line from offset o; refused
 //                                    while nn balances
@@ -67,7 +69,7 @@
 // controller stops with {"fault":"encoder"}.
 // Firmware version: printed at startup, by "version", and in ping/status replies.
 // Change it whenever the firmware changes, so you can tell which build is on the board.
-#define FW_VERSION "1.4.1"
+#define FW_VERSION "1.5.0"
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -92,6 +94,7 @@
 #endif
 #include "balance_pid.h"
 #include "mlp.h"
+#include "imu.h"
 #include "residual.h"
 #include "swingup.h"
 
@@ -265,6 +268,69 @@ void printEncoder() {
                 "magnitude %u  i2c errors %lu\n",
                 encState(), encRaw, encRaw * 360.0f / 4096.0f, theta, magnetState(),
                 encAgc, encMagnitude, (unsigned long)encFailTotal);
+}
+
+// ------------------------------------------------------------- board IMU (MPU-6050)
+// Measures how the wooden board moves. Nothing here can fault or stop a
+// controller: without the IMU, telemetry just leaves its fields out.
+const uint8_t MPU_CONFIG = 0x1A, MPU_GYRO_CONFIG = 0x1B, MPU_ACCEL_CONFIG = 0x1C,
+              MPU_ACCEL_XOUT_H = 0x3B, MPU_PWR_MGMT_1 = 0x6B, MPU_WHO_AM_I = 0x75;
+ImuSample imu = {};                    // last good reading, in the board's axes
+bool imuFound = false;                 // answering on I2C and set up
+bool imuOk = false;                    // ...and sending readings
+uint8_t imuWho = 0;                    // WHO_AM_I: 0x68 on an MPU-6050 (clones differ)
+uint8_t imuFailRun = 0;
+uint32_t imuFailTotal = 0, imuSetupMs = 0, imuMicros = 0;
+
+bool imuWrite(uint8_t reg, uint8_t val) {
+  Wire.beginTransmission(IMU_ADDR);
+  Wire.write(reg);
+  Wire.write(val);
+  return Wire.endTransmission() == 0;
+}
+
+bool imuRead(uint8_t reg, uint8_t n, uint8_t* out) {
+  Wire.beginTransmission(IMU_ADDR);
+  Wire.write(reg);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom((uint8_t)IMU_ADDR, n) != n) return false;
+  for (uint8_t i = 0; i < n; i++) out[i] = Wire.read();
+  return true;
+}
+
+// The chip powers up asleep. The ranges must match the scales in imu.h.
+bool imuSetup() {
+  imuSetupMs = millis();
+  imuFailRun = 0;
+  imuFound = imuRead(MPU_WHO_AM_I, 1, &imuWho) &&
+             imuWrite(MPU_PWR_MGMT_1, 0x01) &&    // wake up, clock from the X gyro
+             imuWrite(MPU_CONFIG, 0x03) &&        // low-pass about 43 Hz (~5 ms delay)
+             imuWrite(MPU_GYRO_CONFIG, 0x00) &&   // +-250 deg/s
+             imuWrite(MPU_ACCEL_CONFIG, 0x00);    // +-2 g
+  return imuFound;
+}
+
+// Once per control period, after the controller has run.
+void imuStep() {
+  uint32_t since = millis() - imuSetupMs;
+  if (!imuFound) {                     // missing: look again once a second
+    if (since >= 1000) imuSetup();
+    return;
+  }
+  if (since < 100) return;             // just woken: no readings yet
+  uint8_t b[14];
+  ImuSample chip;
+  uint32_t t0 = micros();
+  bool ok = imuRead(MPU_ACCEL_XOUT_H, 14, b) && imu_decode(b, &chip);
+  imuMicros = micros() - t0;
+  if (ok) { imu = imu_turn(chip, IMU_TURN_DEG); imuOk = true; imuFailRun = 0; return; }
+  imuFailTotal++;
+  if (++imuFailRun >= IMU_FAIL_COUNT) imuFound = imuOk = false;
+}
+
+void addImu(JsonDocument& d) {
+  d["ax"] = imu.ax; d["ay"] = imu.ay; d["az"] = imu.az;
+  d["gx"] = imu.gx; d["gy"] = imu.gy; d["gz"] = imu.gz;
 }
 
 // ------------------------------------------------------------- stepper
@@ -498,6 +564,16 @@ void handleCommand(const char* text) {
     r["raw"] = encRaw; r["theta"] = theta;
     r["agc"] = encAgc; r["magnitude"] = encMagnitude;
     r["i2c_errors"] = encFailTotal;
+    sendJson(r);
+  } else if (!strcmp(cmd, "imu")) {
+    JsonDocument r;
+    r["imu"] = imuOk ? "ok" : "not found";
+    r["who"] = imuWho;
+    if (imuOk) addImu(r);
+    JsonArray pos = r["pos_mm"].to<JsonArray>();
+    pos.add(IMU_X_MM); pos.add(IMU_Y_MM); pos.add(IMU_Z_MM);
+    r["imu_errors"] = imuFailTotal;
+    r["us"] = imuMicros;                 // how long the last read took
     sendJson(r);
   } else {
     reply("error", "unknown cmd");
@@ -742,6 +818,7 @@ void sendTelemetry() {
 #if NN_OBS > 5
   if (shadow || mode == NN) d["ix"] = intXNN;   // check_shadow.py rebuilds the input from it
 #endif
+  if (imuOk) addImu(d);                // the wooden board's motion
   d["m"] = MODE_NAMES[mode]; d["arm"] = armed;
   sendJson(d);
 }
@@ -762,6 +839,7 @@ const char* HELP =
   "  zero_pend            pendulum is hanging still: this is theta = pi\n"
   "  enc                  pendulum encoder check: found? magnet? raw angle, gain\n"
   "  enc watch            the same, 10 times a second (any new command stops it)\n"
+  "  imu                  the IMU on the wooden board: acceleration and turn rates\n"
   "  home [mm/s] [mA]     StallGuard homing at the end stop (HOME_DIR), then x = 0\n"
   "                       (defaults from config.h; prints SG_RESULT while seeking)\n"
   "  sg                   one StallGuard reading (SG_RESULT)\n"
@@ -929,6 +1007,8 @@ void setup() {
     Serial.printf("AS5600 found, magnet %s, agc %u, smoothing %d samples%s\n", magnetState(),
                   encAgc, 16 >> (ENC_SLOW_FILTER & 3),
                   ENC_SLOW_FILTER == 0 || encFilterOk() ? "" : " (SETTING IT FAILED)");
+  if (imuSetup()) Serial.printf("MPU-6050 found (WHO_AM_I 0x%02X)\n", imuWho);
+  else Serial.println("no IMU on the board (optional)");
   Serial.printf("step generator plans %d ms ahead, refilled every %d ms\n",
                 STEP_PLANNING_MS, STEP_TASK_MS);
   Serial.printf("cart settings: HOME_END_X %.1f mm, X_SOFT_LIMIT %.1f mm, CART_DIR %+d, "
@@ -969,6 +1049,7 @@ void loop() {
     lastCtrlUs += period;
     ctrlSeq++;
     controlStep(1.0f / CONTROL_HZ);
+    imuStep();                         // after the controller, so it adds no delay to it
     if (streamEvery && ctrlSeq % streamEvery == 0) sendTelemetry();
     pollSerial();
     if (wifiOn) pollNetwork();
