@@ -23,6 +23,7 @@ move and does not need homing. Writes logs/base_motion.csv.
 import argparse
 import math
 import os
+import time
 import numpy as np
 from bench import load_csv
 from real_cartpole import RealCartPole, save_csv
@@ -30,7 +31,13 @@ from real_cartpole import RealCartPole, save_csv
 G = 9.80665
 NAMES = ["accel_x", "accel_y", "accel_z", "gyro_x", "gyro_y", "gyro_z"]
 STILL = 0.003       # rad/s RMS: less than this on gyro x and y is noise, not a tilt
-F_MIN = 0.1         # Hz: slower than this is drift
+F_MIN = 0.1         # Hz: slower than this cannot be told from drift
+STEADY = 0.5        # share of the gyro's motion that one sine must explain
+WHY = {"still": "no tilt: gyro x and y show almost nothing (a very slow cam looks the same)",
+       "slow": f"no steady tilt: the motion is slower than {F_MIN} Hz, too slow to measure",
+       "irregular": "movement, but no steady tilt: vibration or a bump, not a turning cam",
+       "disagree": "no clear tilt: the gyro sees a turn that the accelerometer does not. Is the "
+                   "board turning flat (yaw), or the chip loose?"}
 
 
 def load_imu(path):
@@ -44,6 +51,17 @@ def load_imu(path):
     return a[:, 0], a[:, 1:4], a[:, 4:7]
 
 
+def wait_imu(cp, timeout=1.5):
+    """True once the IMU answers. Opening the port can restart the ESP32, and the IMU
+    needs a moment after that."""
+    end = time.time() + timeout
+    while cp.imu()["imu"] != "ok":
+        if time.time() > end:
+            return False
+        time.sleep(0.05)
+    return True
+
+
 def amplitude(t, y, freq):
     """Size of the sine at freq in y (half of peak to peak)."""
     w = 2 * math.pi * freq
@@ -53,25 +71,36 @@ def amplitude(t, y, freq):
 
 
 def summarize(t, accel, gyro, lever):
+    """Motion on all six axes, and the tilt if there is a steady one ("why" says why not)."""
     moving = np.hstack([accel, gyro])
     moving = moving - moving.mean(axis=0)
     rms = np.sqrt((moving ** 2).mean(axis=0))
-    out = {"rms": dict(zip(NAMES, rms.tolist())), "axis": None, "freq_hz": None,
-           "tilt_deg": None, "tilt_accel_deg": None, "lift_mm": None}
+    dt = float(np.median(np.diff(t)))
+    grid = np.arange(t[0], t[-1] + dt / 2, dt)    # evenly spaced, lost rows included
+    out = {"rms": dict(zip(NAMES, rms.tolist())), "missing": 1 - len(t) / len(grid),
+           "axis": None, "freq_hz": None, "tilt_deg": None, "tilt_accel_deg": None,
+           "lift_mm": None, "why": None}
     k = int(np.argmax(rms[3:5]))                  # 0: about x (roll), 1: about y (pitch)
     if rms[3 + k] < STILL:
-        return out
+        return out | {"why": "still"}
     w = moving[:, 3 + k]
-    n = 8 * len(w)                                # zero-padded: a finer frequency scale
-    f = np.fft.rfftfreq(n, float(np.median(np.diff(t))))
-    size = np.abs(np.fft.rfft(w * np.hanning(len(w)), n))
-    size[f < F_MIN] = 0
-    freq = float(f[np.argmax(size)])
-    tilt = 2 * amplitude(t, w, freq) / (2 * math.pi * freq)       # rate -> angle
+    # The frequency needs even spacing, so gaps are bridged for that step only
+    even = np.interp(grid, t, w)
+    n = 8 * len(even)                             # zero-padded: a finer frequency scale
+    size = np.abs(np.fft.rfft((even - even.mean()) * np.hanning(len(even)), n))
+    freq = float(np.fft.rfftfreq(n, dt)[np.argmax(size)])
+    if freq < F_MIN:
+        return out | {"why": "slow"}
+    a_gyro = amplitude(t, w, freq)
+    if a_gyro ** 2 / 2 < STEADY * rms[3 + k] ** 2:
+        return out | {"why": "irregular"}
+    tilt = 2 * a_gyro / (2 * math.pi * freq)                      # rate -> angle
     tilt_accel = 2 * amplitude(t, moving[:, 1 - k], freq) / G     # gravity's share
-    out.update(axis=["roll", "pitch"][k], freq_hz=freq, tilt_deg=math.degrees(tilt),
-               tilt_accel_deg=math.degrees(tilt_accel), lift_mm=1000 * lever * math.sin(tilt))
-    return out
+    if tilt_accel < tilt / 2:
+        return out | {"why": "disagree"}
+    return out | {"axis": ["roll", "pitch"][k], "freq_hz": freq, "tilt_deg": math.degrees(tilt),
+                  "tilt_accel_deg": math.degrees(tilt_accel),
+                  "lift_mm": 1000 * lever * math.sin(tilt)}
 
 
 def main():
@@ -87,7 +116,7 @@ def main():
     path = a.analyse
     if not path:
         cp = RealCartPole(None if a.port == "auto" else a.port)
-        if cp.imu()["imu"] != "ok":
+        if not wait_imu(cp):
             raise SystemExit("the IMU does not answer: check its VCC, GND, SDA and SCL")
         cp.stream(200)
         print(f"recording {a.seconds:.0f} s...")
@@ -102,8 +131,11 @@ def main():
     for name, mean in zip(NAMES, np.hstack([accel, gyro]).mean(axis=0)):
         unit = "m/s^2" if name.startswith("accel") else "rad/s"
         print(f"{name:8} {mean:+9.4f} {r['rms'][name]:11.4f} {unit}")
+    if r["missing"] > 0.01:
+        print(f"\n{100 * r['missing']:.0f}% of the rows are missing or have no IMU readings: "
+              "check its wires if this keeps happening")
     if r["axis"] is None:
-        print("\nno tilt: gyro x and y show only noise")
+        print("\n" + WHY[r["why"]])
         return
     about = "the rail" if r["axis"] == "roll" else "the pendulum's axis"
     print(f"\ntilt     {r['axis']} (about {about}), {r['freq_hz']:.2f} times a second")
