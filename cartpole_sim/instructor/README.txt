@@ -20,7 +20,7 @@ FILES
   quantize_policy.py        Deployment guide "quantize it yourself" (--sweep)
 
   A ready-to-flash firmware:
-  firmware/cartpole_fw_solved/   The full sketch (firmware 1.4.1) with the solved
+  firmware/cartpole_fw_solved/   The full sketch (firmware 1.5.0) with the solved
                             balance_pid.h, swingup.h and the trained_example
                             networks (v3 + swing net I). config.h is set up for the
                             reference cart-pole as rebuilt on 16 Dec 2026

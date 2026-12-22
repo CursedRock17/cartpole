@@ -29,7 +29,7 @@ The ESP32 reads one JSON object per line at **921600 baud** (8 data bits, no par
 
 | Command line | Effect | Reply |
 | --- | --- | --- |
-| `{"cmd":"ping"}` | Is anyone there? | `{"pong":"cartpole 1.4.1","mode":"idle"}` |
+| `{"cmd":"ping"}` | Is anyone there? | `{"pong":"cartpole 1.5.0","mode":"idle"}` |
 | `{"cmd":"status"}` | Mode, homed, gains, network ids, encoder, config | one object with `version`, `mode`, `homed`, `gains`, `nn_trained`, `nn_id`, ... |
 | `{"cmd":"mode","mode":"pid"}` | `idle`, `off`, `vel`, `pid`, `nn`, `swing`, `nnswing` | `{"ok":"mode","mode":"pid"}` |
 | `{"cmd":"mode","mode":"nnswing","catch":"nn"}` | Swing-up, caught by the network instead of the PID | `{"ok":"mode",...}` |
@@ -42,6 +42,7 @@ The ESP32 reads one JSON object per line at **921600 baud** (8 data bits, no par
 | `{"cmd":"stream","hz":200}` | Telemetry rate; 200 = every control step, 0 = off | `{"ok":"stream"}` |
 | `{"cmd":"shadow","on":1}` | Also run the network and report its output | `{"ok":"shadow"}` |
 | `{"cmd":"enc"}` | Pendulum encoder check | `{"enc":"ok","magnet":...,"i2c_errors":0,...}` |
+| `{"cmd":"imu"}` | IMU on the wooden board (1.5.0, [base_imu.md](base_imu.md)) | `{"imu":"ok","who":104,"ax":...,"imu_errors":0,...}` |
 | `{"cmd":"zero_pend"}` | Pendulum hangs still: this is theta = π | `{"ok":"zero_pend"}` |
 | `{"cmd":"res","on":0}` | Residual network on/off (1.4.x) | `{"res":"off","res_id":...}` |
 
@@ -66,9 +67,11 @@ While streaming, the cart sends one row per control step (200 Hz), or every k-th
 | `nn` | Network output (normalized action) | -1..1 | mode nn/nnswing, or shadow on |
 | `ix` | Network's integral of x input | m·s | 6-input networks |
 | `r` | Residual network action | m/s² | nn with residual on |
+| `ax`, `ay`, `az` | Acceleration of the wooden board, gravity included | m/s² | IMU connected (1.5.0) |
+| `gx`, `gy`, `gz` | Turn rate of the wooden board: roll, pitch, yaw | rad/s | IMU connected (1.5.0) |
 | `m`, `arm` | Mode name; controller has taken over | text, true/false | always |
 
-A row is telemetry if and only if it has `n`. A jump in `n` larger than the stream step means rows were lost on the way, which the summary reports. At 200 Hz the stream is about 30 kB/s, well inside 921600 baud.
+A row is telemetry if and only if it has `n`. A jump in `n` larger than the stream step means rows were lost on the way, which the summary reports. At 200 Hz the stream is about 30 kB/s, plus up to about 20 kB/s with the IMU, well inside 921600 baud.
 
 ## Connecting from Matlab
 

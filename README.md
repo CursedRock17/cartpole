@@ -17,7 +17,7 @@ students receive.
 
 ## Table of contents
 
-The course has 18 documents: 11 PDF guides in `cartpole_sim/documents/` and 7 handouts, listed in course order. Handouts are in `handouts/`, as PDF and Markdown. Each heading below is one document, and the items under it are its sections. PDF page numbers are in parentheses, counting the cover as page 1.
+The course has 19 documents: 11 PDF guides in `cartpole_sim/documents/` and 8 handouts, listed in course order, with the optional moving base last. Handouts are in `handouts/`, as PDF and Markdown (*Measuring a moving base* only as Markdown so far). Each heading below is one document, and the items under it are its sections. PDF page numbers are in parentheses, counting the cover as page 1.
 
 ### 1. Cart-Pole Student Guide, steps 1 to 14
 
@@ -342,6 +342,17 @@ PDF, `cartpole_swingup_challenge.pdf`, 10 pages
 
 The swing-up PDF prints 14.9.4 and 14.9.5 twice, on pages 9 and 10, with different catch results (48 of 50 versus 40 of 50). One version should be removed.
 
+### 19. Measuring a moving base
+
+Course handout, *Measuring a moving base*, 22 Dec 2026; [`handouts/base_imu.md`](handouts/base_imu.md); optional, goes with step 8 onward
+
+- Wire it
+- Mount it
+- Check it
+- Measure the motion
+- What the cam does to the board
+- Exercises
+
 ### Appendix A. Adapting the RL training setup to a walking hexapod
 
 Part of the course handout *Cart-pole RL training setup, and adapting it to a walking hexapod* (10 Dec 2026); optional extension to steps 12 and 13
@@ -410,6 +421,7 @@ Each entry gives the main pages where a topic is explained, not every mention. P
 
 **I**
 
+- IMU (MPU-6050) on the board: *Measuring a moving base* (handout)
 - Inertia, pendulum: Student Guide, p. 8; Model Verification, pp. 4 to 6
 - Integral term: PID Guide, p. 7; step() Walkthrough, p. 4
 
@@ -433,6 +445,7 @@ Each entry gives the main pages where a topic is explained, not every mention. P
 - Matlab tools: *Monitoring the cart-pole from Matlab* (handout)
 - mlp.h: Inside the Firmware, p. 6; RL Deploy Guide, p. 5
 - Motor model: Student Guide, p. 9; Model Verification, p. 5
+- Moving base: *Measuring a moving base* (handout)
 - MuJoCo: Student Guide, pp. 4 to 11
 
 **N**

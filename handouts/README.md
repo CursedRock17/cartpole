@@ -13,6 +13,7 @@ the files here.
 | Cart-pole RL training setup, and adapting it to a walking hexapod | steps 12 and 13 | [PDF](rl_training_setup_hexapod.pdf), [Markdown](rl_training_setup_hexapod.md) | [doc](https://claude.ai/artifact/9tMLRQ9S1eWLGdnbUDWyCx) |
 | How the cart-pole RL training evolved | steps 12 to 14 | [PDF](rl_training_history.pdf), [Markdown](rl_training_history.md) | [doc](https://claude.ai/artifact/93QGifaDBFMMQdfUTJbsot) |
 | Closing the cart-pole sim-to-real gap | step 13 | [PDF](sim_to_real_gap.pdf), [Markdown](sim_to_real_gap.md) | [doc](https://claude.ai/artifact/UhVosHvQVxHTSM6NjrmTsN) |
+| Measuring a moving base | step 8 onward | PDF not exported yet, [Markdown](base_imu.md) | no doc yet: edit the Markdown |
 | Residual RL for the Cartpole: Teaching a Correction on Real Data | step 13 | [PDF](residual_rl.pdf), [Markdown](residual_rl.md) | [doc](https://claude.ai/artifact/Xj1WzW4mmsszMMVMYPaV9X) |
 
 The pole-location handout ("How the pendulum rebuild moves the poles") lives with its scripts in

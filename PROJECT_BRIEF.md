@@ -26,6 +26,9 @@ Estimated student time: about 40-60 hours (not yet timed with a student).
 - ESP32-WROOM.
 - NEMA 17 stepper with a TMC2209 driver: STEP 4, DIR 5, EN 2, DIAG 15, UART 16/17.
 - AS5600 magnetic encoder on I2C: SDA 21, SCL 22, 400 kHz.
+- MPU-6050 (GY-521) on the wooden board, optional, same I2C bus at 0x68: measures how the
+  board moves ([handouts/base_imu.md](handouts/base_imu.md)). Pin header along the rail, so
+  `IMU_TURN_DEG` is -90. No controller uses it.
 - GT2 belt; 12.5 µm per microstep (`STEP_M`).
 - USB serial at 921600 baud.
 - Control loop at 200 Hz (5 ms).
@@ -154,6 +157,10 @@ rebuilt pendulum (16 Dec 2026: low-friction pivot, end mass 20 g at 270 mm; mode
 
 ## Open threads
 
+- **Moving base (since 22 Dec 2026):** a cam will tilt the wooden board, first under a long
+  side. Firmware 1.5.0 streams the board's IMU and `test_base_motion.py` reports the motion;
+  not yet checked on the real cart-pole. Next: that check, then the moving board in the
+  simulation (`docs/superpowers/plans/`). The simulation plan assumes a cam under a rail end.
 - **Done (3-10 Dec):** v2 and v3 tested on the real cart. v2 swayed 7.6 mm; v3 0.97 mm
   (jitter 0.31, kick margin 6). Cutting jitter (W_JERK 50, `trained_friction_v4`, PR #1)
   gave PID-level jitter (0.10) but 6.3 mm sway. v3 became `trained_example` with its

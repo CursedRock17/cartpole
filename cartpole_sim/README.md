@@ -69,9 +69,11 @@ guide says where to go after it.
 
 - `firmware/cartpole_fw/`: Arduino sketch for the ESP32 (open `cartpole_fw.ino` in the Arduino IDE). `config.h` holds pins and shared constants.
 - `firmware/test_policy/`: a PC-only C test that the exported network matches Python.
+- `firmware/test_imu/`: a PC-only C test of how the firmware reads the MPU-6050 (`imu.h`).
 - `real_cartpole.py`: `RealCartPole`, the same calls as `CartPole`, over the USB cable (JSON lines, 921600 baud). Close the Arduino Serial Monitor first.
 - `fake_cartpole.py`: a pretend cart-pole on your PC, for testing scripts without hardware (`--view` to watch it in the MuJoCo viewer).
 - `sim_vs_real.py`: the same moves on the model and the real cart-pole, plotted together (Step 9).
+- `test_base_motion.py`: how the wooden board moves, from the optional MPU-6050 on it: all six axes, tilt and cam lift. `--analyse CSV` re-reads a saved run.
 - `bench.py`: run one test on either the simulation (`--sim`) or the real one (`--port COM5`, `--port auto`, or `--port fake` for `fake_cartpole.py`).
 
 **Model verification**
