@@ -10,6 +10,7 @@ cartpole_sim/runs/
 cartpole_sim/logs/*.csv
 cartpole_sim/logs/*.json
 cartpole_sim/*.png
+cartpole_sim/firmware/test_imu/test_imu
 docs_build/*.pdf
 
 # Editors and OS
