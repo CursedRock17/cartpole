@@ -45,6 +45,9 @@ HOME_DIR = -1  # = config.h HOME_DIR: -1 motor end, +1 idler end
 HOME_GRACE_S, HOME_TIMEOUT_S = 0.3, 20.0
 
 
+# The IMU on the wooden board: this board lies still and level (m/s^2, rad/s)
+IMU_LEVEL = {"ax": 0.0, "ay": 0.0, "az": 9.80665, "gx": 0.0, "gy": 0.0, "gz": 0.0}
+
 ZERO_ERROR = 0.0   # rad, --zero-error DEG: the angle reads this much off, like an untrimmed encoder
 
 
@@ -199,6 +202,9 @@ def main(port=9000, reply_port=9001, start_theta=math.pi, view=False):
                 raw = int(((s["theta"] + math.pi) % (2 * math.pi)) / (2 * math.pi) * 4096) % 4096
                 send({"enc": "ok", "magnet": "ok", "raw": raw, "theta": s["theta"], "agc": 64,
                       "magnitude": 2000, "i2c_errors": 0})
+            elif c == "imu":
+                send({"imu": "ok", "who": 104, **IMU_LEVEL, "pos_mm": [0, 0, 0],
+                      "imu_errors": 0, "us": 0})
             elif c == "zero_pend":
                 send({"ok": "zero_pend"})
             elif c == "gains":
@@ -297,7 +303,7 @@ def main(port=9000, reply_port=9001, start_theta=math.pi, view=False):
         if stream_dt and cp.time - last_stream >= stream_dt - 1e-9:
             last_stream = cp.time
             row = {"n": seq, "t": cp.time, "x": s["x"], "v": s["v"], "th": s["theta"],
-                   "w": s["omega"], "vc": v_cmd, "a": a_cmd, "m": mode, "arm": armed}
+                   "w": s["omega"], "vc": v_cmd, "a": a_cmd, "m": mode, "arm": armed, **IMU_LEVEL}
             if shadow or mode in ("nn", "nnswing"):
                 row["nn"] = nn_out
             if (shadow or mode == "nn") and net_in.n_obs > 5:

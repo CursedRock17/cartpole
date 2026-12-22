@@ -291,6 +291,13 @@ class RealCartPole:
         self.send(cmd="enc")
         return self._wait_reply("i2c_errors")
 
+    def imu(self):
+        """The IMU on the wooden board: {"imu": "ok" | "not found", "ax".."az" in m/s^2
+        (gravity included), "gx".."gz" in rad/s, "imu_errors": ...}. With stream() on,
+        recorded rows carry the same six readings."""
+        self.send(cmd="imu")
+        return self._wait_reply("imu_errors")
+
     def zero_pend(self):
         """Call with the pendulum hanging perfectly still."""
         self.send(cmd="zero_pend")
@@ -348,6 +355,9 @@ def save_csv(rows, path):
              "armed", "n", "kick"]
     if any("ix" in r for r in rows):      # a 6-input network's int_x (firmware 1.3.8+)
         keys.append("ix"); names.append("ix")
+    if any("gx" in r for r in rows):      # the IMU on the wooden board (firmware 1.5.0+)
+        keys += ["ax", "ay", "az", "gx", "gy", "gz"]
+        names += ["accel_x", "accel_y", "accel_z", "gyro_x", "gyro_y", "gyro_z"]
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(names)
