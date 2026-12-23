@@ -1,6 +1,6 @@
 # Measuring a moving base
 
-Dec 22, 2026 · firmware 1.5.0 or later · goes with step 8 onward
+Dec 22, 2026 · firmware 1.5.1 or later · goes with step 8 onward
 
 The cart-pole stands on a wooden board. Here the board itself moves: a cam on a separate stepper motor lifts one side of it. An MPU-6050 on the board measures that motion on six axes, and the firmware sends the readings with the usual telemetry. No controller uses them yet.
 
@@ -37,8 +37,8 @@ If you mount it another way, change `IMU_TURN_DEG` in `config.h`: the angle from
 
 Type these in the Serial Monitor (921600 baud, line ending "Newline"):
 
-1. `imu`. It must report `"imu":"ok"` and `"who":104` (0x68; some copies of the chip answer another number and still work). Lying still, `az` is about 9.8 m/s² and the other five are near 0. A small constant offset is normal.
-2. `stream 5`, then move the board by hand. `stream 0` stops it.
+1. `imu`. It prints one reading and must start with `imu ok`. Lying still, accel z is about 9.8 m/s² and the other five are near 0. A small constant offset is normal.
+2. `imu watch`, then move the board by hand. It prints 10 readings a second until you type another command. In the table below, `gx` is gyro x, `ay` is accel y, and so on.
 
 | Do this | These change |
 | --- | --- |
@@ -47,7 +47,7 @@ Type these in the Serial Monitor (921600 baud, line ending "Newline"):
 | Turn the board flat on the table | `gz` |
 | Raise and lower it, kept level | `az` |
 
-If `gx` and `gy` are swapped, `IMU_TURN_DEG` is wrong. `"imu":"not found"` means wiring: check the four wires, then type `imu` again. The cart-pole works normally without the IMU; telemetry then leaves the six fields out.
+If `gx` and `gy` are swapped, `IMU_TURN_DEG` is wrong. `imu not found` means wiring: check the four wires, then type `imu` again. The cart-pole works normally without the IMU; telemetry then leaves the six fields out.
 
 ## Measure the motion
 

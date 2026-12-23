@@ -69,7 +69,7 @@
 // controller stops with {"fault":"encoder"}.
 // Firmware version: printed at startup, by "version", and in ping/status replies.
 // Change it whenever the firmware changes, so you can tell which build is on the board.
-#define FW_VERSION "1.5.0"
+#define FW_VERSION "1.5.2"
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -172,6 +172,8 @@ uint32_t streamEvery = 0;              // send telemetry every this many control
 uint32_t ctrlSeq = 0;                  // control steps since startup: telemetry "n". A missing
                                        // number = a step whose row was not sent
 uint32_t lastCtrlUs = 0;
+uint32_t loopMaxUs = 0, loopLate = 0;  // the last balancing run: longest control step (us), and
+                                       // how many took longer than a control period
 
 BalancePID pid;
 SwingUp swing;
@@ -281,6 +283,7 @@ bool imuOk = false;                    // ...and sending readings
 uint8_t imuWho = 0;                    // WHO_AM_I: 0x68 on an MPU-6050 (clones differ)
 uint8_t imuFailRun = 0;
 uint32_t imuFailTotal = 0, imuSetupMs = 0, imuMicros = 0;
+bool imuWatch = false;                 // "imu watch": print the readings 10 times a second
 
 bool imuWrite(uint8_t reg, uint8_t val) {
   Wire.beginTransmission(IMU_ADDR);
@@ -331,6 +334,16 @@ void imuStep() {
 void addImu(JsonDocument& d) {
   d["ax"] = imu.ax; d["ay"] = imu.ay; d["az"] = imu.az;
   d["gx"] = imu.gx; d["gy"] = imu.gy; d["gz"] = imu.gz;
+}
+
+void printImu() {
+  if (!imuOk) {
+    Serial.printf("imu not found: check its VCC, GND, SDA, SCL  errors %lu\n", (unsigned long)imuFailTotal);
+    return;
+  }
+  Serial.printf("imu ok  accel x %+6.2f  y %+6.2f  z %+6.2f m/s^2  "
+                "gyro x %+7.3f  y %+7.3f  z %+7.3f rad/s  errors %lu\n",
+                imu.ax, imu.ay, imu.az, imu.gx, imu.gy, imu.gz, (unsigned long)imuFailTotal);
 }
 
 // ------------------------------------------------------------- stepper
@@ -439,6 +452,7 @@ void handleCommand(const char* text) {
     r["sw_trained"] = SW_TRAINED;
     r["catch"] = catchWithNN ? "nn" : "pid";
     r["nn_us"] = nnMicros;               // 0 until the network has run once
+    r["loop_us"] = loopMaxUs; r["late"] = loopLate;   // the last balancing run (noteLoopTime)
     r["res_on"] = resOn; r["res_noise"] = resNoise;   // residual.h
     r["res_id"] = res_id();
     JsonObject g = r["gains"].to<JsonObject>();
@@ -840,6 +854,7 @@ const char* HELP =
   "  enc                  pendulum encoder check: found? magnet? raw angle, gain\n"
   "  enc watch            the same, 10 times a second (any new command stops it)\n"
   "  imu                  the IMU on the wooden board: acceleration and turn rates\n"
+  "  imu watch            the same, 10 times a second (any new command stops it)\n"
   "  home [mm/s] [mA]     StallGuard homing at the end stop (HOME_DIR), then x = 0\n"
   "                       (defaults from config.h; prints SG_RESULT while seeking)\n"
   "  sg                   one StallGuard reading (SG_RESULT)\n"
@@ -892,6 +907,11 @@ void handleTextCommand(char* line) {
     encWatch = a1 && !strcmp(a1, "watch");
     return;
   }
+  if (!strcmp(cmd, "imu")) {
+    printImu();
+    imuWatch = a1 && !strcmp(a1, "watch");
+    return;
+  }
   if (!strcmp(cmd, "sg")) {
     Serial.printf("SG_RESULT %u  (stall when <= %u, sgthrs %u)\n", tmc.SG_RESULT(), 2 * sgThrs, sgThrs);
     return;
@@ -936,7 +956,7 @@ void pollSerial() {
     len = 0;
     if (!buf[0]) continue;
     replyToSerial = true;
-    encWatch = false;                  // any command stops "enc watch"
+    encWatch = imuWatch = false;       // any command stops "enc watch" and "imu watch"
     if (buf[0] == '{') handleCommand(buf);
     else handleTextCommand(buf);
   }
@@ -1042,12 +1062,24 @@ void setup() {
   lastCtrlUs = micros();
 }
 
+// How long the control steps take while a controller balances. Kept after the run
+// for "status"; starts again at the next one. Other steps do not count: homing,
+// mode changes and "status" itself talk to the TMC2209, which is slow.
+void noteLoopTime(bool wasArmed, uint32_t us) {
+  static bool counting = false;
+  if (!armed || !wasArmed) { counting = false; return; }
+  if (!counting) { counting = true; loopMaxUs = 0; loopLate = 0; }
+  if (us > loopMaxUs) loopMaxUs = us;
+  if (us > 1000000UL / CONTROL_HZ) loopLate++;
+}
+
 void loop() {
   uint32_t now = micros();
   const uint32_t period = 1000000UL / CONTROL_HZ;
   if (now - lastCtrlUs >= period) {
     lastCtrlUs += period;
     ctrlSeq++;
+    bool wasArmed = armed;
     controlStep(1.0f / CONTROL_HZ);
     imuStep();                         // after the controller, so it adds no delay to it
     if (streamEvery && ctrlSeq % streamEvery == 0) sendTelemetry();
@@ -1058,6 +1090,8 @@ void loop() {
       encLastCheckMs = ms;
       encCheck();
       if (encWatch) printEncoder();
+      if (imuWatch) printImu();
     }
+    noteLoopTime(wasArmed, micros() - now);
   }
 }

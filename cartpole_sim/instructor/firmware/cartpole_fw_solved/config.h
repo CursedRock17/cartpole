@@ -3,7 +3,7 @@
 // simulation stops predicting what the real cart-pole will do.
 // INSTRUCTOR COPY: set up for the reference cart-pole (HOME_END_X 0.156,
 // X_SOFT_LIMIT 0.135, PEND_DIR -1, STEP_PLANNING_MS 4, STEP_TASK_MS 1,
-// THETA_TRIM -0.0171, since the 16 Dec 2026 pendulum rebuild). On any
+// THETA_TRIM -0.0562, since 23 Dec 2026: see its comment below). On any
 // other cart-pole, use its own values. Measured 30 Nov 2026 with
 // test_velocity_step.py + compare_runs.py: library defaults (20, 4) put the
 // steps 14 ms behind the model; 4 and 1 brought that to 5 ms, with no steps
@@ -88,7 +88,7 @@
 #define CART_DIR       (+1)          // flip to -1 if +v moves the cart toward the MOTOR
 #define PEND_DIR       (-1)          // flip if tipping toward +x reads negative.
                                      // -1: the reference cart-pole (30 Nov 2026)
-#define THETA_TRIM     -0.0171f      // rad, subtracted from theta: the upright zero error that
+#define THETA_TRIM     -0.0562f      // rad, subtracted from theta: the upright zero error that
                                      // check_shadow.py measures from a PID run. Reference
                                      // cart-pole: 2.69 deg. Its AS5600 reads hanging and upright
                                      // 2.69 deg away from 180 apart (magnet nonlinearity), so a
@@ -96,6 +96,10 @@
                                      // off. Measured 30 Nov 2026: 0.0215 left +1.46 deg (0.0255).
                                      // 16 Dec 2026 pendulum rebuild (new bearings and end mass):
                                      // 0.0114 left -1.63 deg, so -0.0171 (PID lean then +0.24 deg).
+                                     // 23 Dec 2026: -0.0562 (-3.22 deg), the value in the 1.4.1 build
+                                     // that ran on this cart until 1.5.0; how it was measured is not
+                                     // recorded. It belongs to the zero saved by zero_pend: measure
+                                     // it again (check_shadow.py) after a new zero_pend.
                                      // Redo it after any reassembly.
 #define X_SOFT_LIMIT   0.135f        // m        = cartpole.py X_SOFT_LIMIT. Reference cart-pole:
                                      // 156 mm to each end stop, minus 21 mm to ramp

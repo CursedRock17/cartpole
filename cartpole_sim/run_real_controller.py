@@ -87,8 +87,12 @@ else:
 rows = cp.record(a.seconds)
 cp.mode("idle")
 cp.shadow(False)
+st = cp.status()
 if a.mode == "nn" or a.shadow:
-    print(f"network run time on the ESP32: {cp.status().get('nn_us', '?')} us per step")
+    print(f"network run time on the ESP32: {st.get('nn_us', '?')} us per step")
+if st.get("loop_us"):                            # firmware 1.5.2 and later
+    print(f"longest control step while balancing: {st['loop_us'] / 1000:.2f} ms of 5 ms, "
+          f"{st['late']} late")
 stamp = time.strftime("%Y%m%d_%H%M%S")
 path = f"logs/{a.mode}_real_{stamp}.csv"
 import os
