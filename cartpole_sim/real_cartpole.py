@@ -322,6 +322,15 @@ class RealCartPole:
         self.send(cmd="shadow", on=int(on))
         return self._wait_reply("ok")
 
+    def tilt(self, on=True):
+        """on: pid and nn correct for the wooden board's tilt along the rail (firmware
+        1.7.0+; pid only from 1.6.0; needs the IMU). Keep the board flat and still: calibrating takes 2 s."""
+        self.send(cmd="tilt", on=int(on))
+        r = self._wait_reply("tilt", timeout=5.0)
+        if on and r["tilt"] != "on":
+            raise RuntimeError(f"tilt correction refused: {r.get('why')}")
+        return r
+
     # ------------------------------------------------------------ data
     def read(self):
         """Latest telemetry: t, x, v, theta, omega (needs stream() on)."""
@@ -358,6 +367,8 @@ def save_csv(rows, path):
     if any("gx" in r for r in rows):      # the IMU on the wooden board (firmware 1.5.0+)
         keys += ["ax", "ay", "az", "gx", "gy", "gz"]
         names += ["accel_x", "accel_y", "accel_z", "gyro_x", "gyro_y", "gyro_z"]
+    if any("tl" in r for r in rows):      # the board's tilt, while pid or nn uses it (1.6.0+)
+        keys.append("tl"); names.append("tilt")
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(names)

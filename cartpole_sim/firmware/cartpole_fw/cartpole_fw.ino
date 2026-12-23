@@ -57,6 +57,10 @@
 //   {"cmd":"enc"}                    pendulum encoder diagnostics (AS5600)
 //   {"cmd":"imu"}                    the MPU-6050 on the wooden board (optional): its six
 //                                    readings, also in telemetry as ax ay az gx gy gz
+//   {"cmd":"tilt","on":1}            pid and nn balance about true vertical when the board
+//                                    tilts along the rail (tilt.h). First keep the board flat
+//                                    and still for 2 s; the reply comes after that. "on":0 =
+//                                    off, as at startup. Telemetry then has the tilt as tl
 //   {"cmd":"res_w","o":0,"u":[...]}  residual network weights (residual.h) as float32 bit
 //                                    patterns, up to 12 per line from offset o; refused
 //                                    while nn balances
@@ -69,7 +73,7 @@
 // controller stops with {"fault":"encoder"}.
 // Firmware version: printed at startup, by "version", and in ping/status replies.
 // Change it whenever the firmware changes, so you can tell which build is on the board.
-#define FW_VERSION "1.5.2"
+#define FW_VERSION "1.7.1"
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -95,6 +99,7 @@
 #include "balance_pid.h"
 #include "mlp.h"
 #include "imu.h"
+#include "tilt.h"
 #include "residual.h"
 #include "swingup.h"
 
@@ -283,6 +288,9 @@ bool imuOk = false;                    // ...and sending readings
 uint8_t imuWho = 0;                    // WHO_AM_I: 0x68 on an MPU-6050 (clones differ)
 uint8_t imuFailRun = 0;
 uint32_t imuFailTotal = 0, imuSetupMs = 0, imuMicros = 0;
+Tilt tilt = {};                        // the board's tilt along the rail (tilt.h)
+enum TiltState { TILT_OFF, TILT_CAL, TILT_ON };
+TiltState tiltState = TILT_OFF;        // TILT_ON: pid and nn use it
 bool imuWatch = false;                 // "imu watch": print the readings 10 times a second
 
 bool imuWrite(uint8_t reg, uint8_t val) {
@@ -326,9 +334,36 @@ void imuStep() {
   uint32_t t0 = micros();
   bool ok = imuRead(MPU_ACCEL_XOUT_H, 14, b) && imu_decode(b, &chip);
   imuMicros = micros() - t0;
-  if (ok) { imu = imu_turn(chip, IMU_TURN_DEG); imuOk = true; imuFailRun = 0; return; }
+  if (ok) {
+    imu = imu_turn(chip, IMU_TURN_DEG); imuOk = true; imuFailRun = 0;
+    tiltStep();
+    return;
+  }
   imuFailTotal++;
-  if (++imuFailRun >= IMU_FAIL_COUNT) imuFound = imuOk = false;
+  if (++imuFailRun >= IMU_FAIL_COUNT) {
+    imuFound = imuOk = false;
+    if (tiltState == TILT_CAL) tiltReply("the IMU stopped answering");
+    if (tiltState == TILT_ON && (mode == PID || mode == NN)) fault("imu");   // it was balancing with it
+    tiltState = TILT_OFF;
+  }
+}
+
+void tiltReply(const char* why) {      // nullptr = it is on
+  JsonDocument d;
+  d["tilt"] = why ? "off" : "on";
+  if (why) d["why"] = why;
+  sendJson(d);
+}
+
+// After each good IMU reading: calibrate, then follow the tilt.
+void tiltStep() {
+  if (tiltState == TILT_ON) tilt_update(&tilt, imu, 1.0f / CONTROL_HZ);
+  if (tiltState != TILT_CAL) return;
+  int r = mode == PID || mode == NN ? -3 : tilt_calibrate(&tilt, imu);
+  if (r == 0) return;
+  tiltState = r == 1 ? TILT_ON : TILT_OFF;
+  tiltReply(r == 1 ? nullptr : r == -1 ? "the board moved: keep it still for 2 s" :
+            r == -2 ? "the board is not flat" : "pid or nn started during the calibration");
 }
 
 void addImu(JsonDocument& d) {
@@ -451,6 +486,7 @@ void handleCommand(const char* text) {
     r["nn_id"] = NN_ID;                  // which network: compare with export_policy.py
     r["sw_trained"] = SW_TRAINED;
     r["catch"] = catchWithNN ? "nn" : "pid";
+    r["tilt_on"] = tiltState == TILT_ON; // pid and nn correct for the board's tilt
     r["nn_us"] = nnMicros;               // 0 until the network has run once
     r["loop_us"] = loopMaxUs; r["late"] = loopLate;   // the last balancing run (noteLoopTime)
     r["res_on"] = resOn; r["res_noise"] = resNoise;   // residual.h
@@ -579,6 +615,13 @@ void handleCommand(const char* text) {
     r["agc"] = encAgc; r["magnitude"] = encMagnitude;
     r["i2c_errors"] = encFailTotal;
     sendJson(r);
+  } else if (!strcmp(cmd, "tilt")) {
+    if (mode == PID || mode == NN) { tiltReply("send it before pid or nn starts, not while it runs"); return; }
+    tilt_start(&tilt);
+    tiltState = TILT_OFF;
+    if (!(d["on"] | 0)) tiltReply("switched off");
+    else if (!imuOk) tiltReply("no IMU: type imu to check it");
+    else tiltState = TILT_CAL;           // tiltStep() replies in 2 s
   } else if (!strcmp(cmd, "imu")) {
     JsonDocument r;
     r["imu"] = imuOk ? "ok" : "not found";
@@ -608,14 +651,16 @@ void pollNetwork() {
 
 // ------------------------------------------------------------- 200 Hz loop
 // Build the network's observation EXACTLY as cartpole_env.py does.
-float runNetwork() {
+// th, om: the pendulum's angle and rate, measured from the board or (with "tilt" on) from
+// true vertical.
+float runNetwork(float th, float om) {
   uint32_t t0 = micros();
 #if NN_OBS > 5
   // the integral of x, exactly as nn_inputs.py: add x*dt, then clamp
   intXNN = constrain(intXNN + x / CONTROL_HZ, -NN_I_MAX, NN_I_MAX);
-  float obs[NN_OBS] = {x, v, theta, omega, aPrevNN, intXNN};
+  float obs[NN_OBS] = {x, v, th, om, aPrevNN, intXNN};
 #else
-  float obs[NN_OBS] = {x, v, theta, omega, aPrevNN};
+  float obs[NN_OBS] = {x, v, th, om, aPrevNN};
 #endif
   for (int i = 0; i < NN_OBS; i++) nnObs[i] = obs[i];
   float out = mlp_policy(obs);
@@ -728,7 +773,7 @@ void controlStep(float dt) {
   // Shadow: the network runs on the real sensors but does not drive. Its
   // "previous action" input is its own previous output, exactly as if it
   // were driving, so check_shadow.py can reproduce every number.
-  if (shadow && mode != NN) { nnAction = runNetwork(); aPrevNN = nnAction; }
+  if (shadow && mode != NN) { nnAction = runNetwork(theta, omega); aPrevNN = nnAction; }
 
   if (mode == OFF) return;
   // A controller that needs the pendulum angle stops if the encoder fails.
@@ -750,6 +795,10 @@ void controlStep(float dt) {
   if (mode != IDLE && mode != HOME && fabsf(x) > X_SOFT_LIMIT) { fault("rail"); return; }
   if (mode == VEL && millis() - lastCmdMs > CMD_TIMEOUT_MS) vTarget = 0;  // no command: stop
   if (mode == VEL && vTicks > 0 && --vTicks == 0) vTarget = 0;           // timed speed: done
+
+  // The lean pid and nn act on: from the board, or from true vertical with "tilt" on
+  float lean = theta, leanRate = omega;
+  if ((mode == PID || mode == NN) && tiltState == TILT_ON) { lean -= tilt.angle; leanRate -= tilt.rate; }
 
   switch (mode) {
     case IDLE:
@@ -784,7 +833,7 @@ void controlStep(float dt) {
     case NN:
       if (!armed) {
         vCmd = 0;                      // hold the cart still...
-        if (fabsf(theta) < ARM_ANGLE) {   // ...until you lift it to upright
+        if (fabsf(lean) < ARM_ANGLE) {    // ...until you lift it to upright
           armed = true;
           pid.reset(0);
           if (mode == NN) aPrevNN = 0;
@@ -792,12 +841,12 @@ void controlStep(float dt) {
         }
         break;
       }
-      if (fabsf(theta) > FALL_ANGLE) { fault("fell"); return; }
+      if (fabsf(lean) > FALL_ANGLE) { fault("fell"); return; }
       if (mode == PID) {
-        vCmd = pid.step(x, v, theta, omega, dt);
+        vCmd = pid.step(x, v, lean, leanRate, dt);
         aCmd = pid.a;
       } else {
-        nnAction = runNetwork();
+        nnAction = runNetwork(lean, leanRate);
         aCmd = nnAction * NN_A_MAX;
         if (resOn) {                   // residual.h: a correction, plus exploration noise
           resAction = res_run(nnObs);
@@ -833,6 +882,7 @@ void sendTelemetry() {
   if (shadow || mode == NN) d["ix"] = intXNN;   // check_shadow.py rebuilds the input from it
 #endif
   if (imuOk) addImu(d);                // the wooden board's motion
+  if (tiltState == TILT_ON) d["tl"] = tilt.angle;
   d["m"] = MODE_NAMES[mode]; d["arm"] = armed;
   sendJson(d);
 }
@@ -855,6 +905,8 @@ const char* HELP =
   "  enc watch            the same, 10 times a second (any new command stops it)\n"
   "  imu                  the IMU on the wooden board: acceleration and turn rates\n"
   "  imu watch            the same, 10 times a second (any new command stops it)\n"
+  "  tilt                 board flat and still for 2 s; pid and nn then correct for tilt\n"
+  "                       along the rail. tilt off = ignore the tilt\n"
   "  home [mm/s] [mA]     StallGuard homing at the end stop (HOME_DIR), then x = 0\n"
   "                       (defaults from config.h; prints SG_RESULT while seeking)\n"
   "  sg                   one StallGuard reading (SG_RESULT)\n"
@@ -937,6 +989,8 @@ void handleTextCommand(char* line) {
              a1 ? atof(a1) : 0.0, a2 ? atoi(a2) : 50);
   } else if (!strcmp(cmd, "sgthrs")) {
     snprintf(json, sizeof(json), "{\"cmd\":\"sgthrs\",\"v\":%d}", a1 ? atoi(a1) : STALL_THRESHOLD);
+  } else if (!strcmp(cmd, "tilt")) {
+    snprintf(json, sizeof(json), "{\"cmd\":\"tilt\",\"on\":%d}", (a1 && !strcmp(a1, "off")) ? 0 : 1);
   } else if (!strcmp(cmd, "stream")) {
     snprintf(json, sizeof(json), "{\"cmd\":\"stream\",\"hz\":%d}", a1 ? atoi(a1) : 0);
   } else {                             // status, ping, home, zero_pend, ...

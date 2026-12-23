@@ -6,11 +6,13 @@ the firmware ("pid" or "nn"), record it, and print how well it did.
     python run_real_controller.py --port COM5 --mode pid --gains kp=54 kd=6.5
     python run_real_controller.py --port COM5 --mode nn --seconds 30
     python run_real_controller.py --port COM5 --mode pid --shadow
+    python run_real_controller.py --port COM5 --mode pid --tilt
     python run_real_controller.py --port COM5 --mode swing   (swing-up challenge)
     python run_real_controller.py --port COM5 --mode nnswing (the swing-up network)
     ... --mode nnswing --catch nn     the balancing network catches it, not the PID
 
 --gains   change gains on the ESP32 without re-flashing (pid mode)
+--tilt    pid or nn corrects for the wooden board's tilt along the rail (handouts/base_imu.md)
 --shadow  also run the network without letting it drive (section 13.7 of the RL deploy guide)
 
 It homes the cart first if that has not been done since power-up.
@@ -38,7 +40,10 @@ p.add_argument("--catch", choices=["pid", "nn"], default="pid",
 p.add_argument("--seconds", type=float, default=20.0)
 p.add_argument("--gains", nargs="*", default=[], help="e.g. kp=54 kd=6.5")
 p.add_argument("--shadow", action="store_true")
+p.add_argument("--tilt", action="store_true")
 a = p.parse_args()
+if a.tilt and a.mode not in ("pid", "nn"):
+    p.error("--tilt works with --mode pid or nn")
 
 cp = RealCartPole(None if a.port == "auto" else a.port)
 st = cp.status()
@@ -72,6 +77,10 @@ if a.gains:
     g = {k: float(v) for k, v in (s.split("=") for s in a.gains)}
     cp.set_gains(**g)
     print("gains now:", cp.status()["gains"])
+if a.tilt:
+    input("Board flat, nobody touching it, then press Enter (2 s)...")
+    cp.tilt(True)
+    print("tilt correction on")
 cp.stream(200)
 cp.shadow(a.shadow)
 if swinging:
@@ -87,6 +96,8 @@ else:
 rows = cp.record(a.seconds)
 cp.mode("idle")
 cp.shadow(False)
+if a.tilt:
+    cp.tilt(False)
 st = cp.status()
 if a.mode == "nn" or a.shadow:
     print(f"network run time on the ESP32: {st.get('nn_us', '?')} us per step")
@@ -107,12 +118,15 @@ if swinging:
 bal = [r for r in rows if r.get("arm") and r.get("m") == (a.catch if swinging else a.mode)]
 if not bal:
     raise SystemExit("no balancing rows recorded")
-th = np.degrees([r["th"] for r in bal])
+th = np.degrees([r["th"] - r.get("tl", 0) for r in bal])   # with --tilt: from true vertical
 x = np.array([r["x"] for r in bal]) * 1000
 acc = np.array([r.get("a", 0) for r in bal])
 dur = bal[-1]["t"] - bal[0]["t"]
 fell = not rows[-1].get("arm")          # the controller let go before the end
 print(f"balanced for {dur:.1f} s{'  (then FELL or hit the rail)' if fell else ''}")
+if a.tilt:
+    tl = np.degrees([r.get("tl", 0) for r in bal])
+    print(f"board tilt {np.min(tl):+.1f} to {np.max(tl):+.1f} deg (+: the +x end up)")
 print(f"RMS lean {np.sqrt(np.mean(th ** 2)):.2f} deg   largest {np.max(np.abs(th)):.2f} deg")
 print(f"cart: mean {np.mean(x):+.1f} mm   largest |x| {np.max(np.abs(x)):.1f} mm")
 print(f"RMS acceleration command {np.sqrt(np.mean(acc ** 2)):.2f} m/s^2")

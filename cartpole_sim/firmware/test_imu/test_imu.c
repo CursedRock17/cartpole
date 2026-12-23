@@ -1,4 +1,5 @@
-// test_imu.c: check that imu.h turns the MPU-6050's 14 bytes into the right numbers.
+// test_imu.c: check that imu.h turns the MPU-6050's 14 bytes into the right numbers,
+// and that tilt.h turns those into the board's tilt along the rail.
 // Runs on your PC, no ESP32 needed:
 // (it lives outside the sketch folder so the Arduino IDE does not try to build it)
 //     cd firmware/test_imu
@@ -6,6 +7,8 @@
 #include <stdio.h>
 #include <math.h>
 #include "imu.h"
+#include "tilt.h"
+#include "config.h"
 
 static int failures = 0;
 
@@ -50,6 +53,73 @@ int main(void) {
   r = imu_turn(chip, 180);
   near("turned 180: accel x", r.ax, -1, 0);
   near("turned 180: gyro y", r.gy, -5, 0);
+
+  // ---- tilt.h. A chip with this cart's zero errors, lying flat: calibrates to 0
+  const float DT = 0.005f, DEG = 3.14159265f / 180;
+  const ImuSample flat = {-0.09f, -0.50f, 9.94f, 0.018f, 0.015f, -0.022f};
+  Tilt t;
+  tilt_start(&t);
+  int state = 0;
+  for (int i = 0; i < TILT_CAL_N; i++) state = tilt_calibrate(&t, flat);
+  near("calibrated after TILT_CAL_N", state, 1, 0);
+  for (int i = 0; i < 2000; i++) tilt_update(&t, flat, DT);
+  near("flat for 10 s: angle", t.angle, 0, 1e-5f);
+  near("flat: rate", t.rate, 0, 1e-6f);
+
+  // The +x end rises 4.6 deg in 2 s: gyro y goes negative, accel x up. Positive tilt.
+  float a = 0;
+  ImuSample s2 = flat;
+  for (int i = 0; i < 400; i++) {
+    a += 2.3f * DEG * DT;
+    s2.ax = 9.94f * sinf(a) - 0.09f; s2.az = 9.94f * cosf(a); s2.gy = 0.015f - 2.3f * DEG;
+    tilt_update(&t, s2, DT);
+  }
+  near("+x end rising: rate > 0", t.rate, 2.3f * DEG, 1e-4f);
+  near("+x end up 4.6 deg: angle", t.angle, 4.6f * DEG, 0.05f * DEG);
+  s2.gy = 0.016f;                      // held 60 s with a gyro zero that moved 0.001 rad/s
+  for (int i = 0; i < 12000; i++) tilt_update(&t, s2, DT);
+  near("held 60 s: drift < 0.3 deg", t.angle, 4.6f * DEG, 0.30f * DEG);
+
+  // Vibration along the rail (the cart accelerating) hardly moves it
+  tilt_start(&t);
+  for (int i = 0; i < TILT_CAL_N; i++) tilt_calibrate(&t, flat);
+  s2 = flat;
+  float worst = 0;
+  for (int i = 0; i < 2000; i++) {
+    s2.ax = flat.ax + 0.3f * sinf(6.2832f * 5 * i * DT);
+    tilt_update(&t, s2, DT);
+    if (fabsf(t.angle) > worst) worst = fabsf(t.angle);
+  }
+  near("5 Hz shaking, 1.7 deg each way", worst, 0, 0.12f * DEG);
+
+  // The accelerometer reads 1 deg wrong for 1 s (seen on the real board while the cart
+  // moved fast): the angle must hardly follow
+  tilt_start(&t);
+  for (int i = 0; i < TILT_CAL_N; i++) tilt_calibrate(&t, flat);
+  s2 = flat; s2.ax -= 9.94f * DEG;
+  for (int i = 0; i < 200; i++) tilt_update(&t, s2, DT);
+  near("accel 1 deg wrong for 1 s", t.angle, 0, 0.25f * DEG);
+
+  // The sign, on this cart (block test, 23 Dec 2026, motor off, pendulum hanging): with
+  // these chip readings the encoder moved by -4.8 deg. The tilt must match it.
+  const ImuSample chipFlat = {0.498f, -0.089f, 9.943f, 0, 0, 0};
+  const ImuSample chipUp = {0.498f, 0.712f, 9.918f, 0, 0, 0};
+  tilt_start(&t);
+  for (int i = 0; i < TILT_CAL_N; i++) tilt_calibrate(&t, imu_turn(chipFlat, IMU_TURN_DEG));
+  for (int i = 0; i < 12000; i++) tilt_update(&t, imu_turn(chipUp, IMU_TURN_DEG), DT);
+  near("same sign as the encoder", t.angle, -4.8f * DEG, 0.3f * DEG);
+
+  // Not flat, or moved during the calibration: refused
+  tilt_start(&t);
+  s2 = flat; s2.ax = 0.71f;
+  for (int i = 0; i < TILT_CAL_N; i++) state = tilt_calibrate(&t, s2);
+  near("propped up: refused", state, -2, 0);
+  tilt_start(&t);
+  for (int i = 0; i < TILT_CAL_N; i++) {
+    s2 = flat; if (i > 200) s2.gy += 0.05f;
+    state = tilt_calibrate(&t, s2);
+  }
+  near("moved: refused", state, -1, 0);
 
   printf("%s\n", failures ? "FAIL" : "PASS");
   return failures ? 1 : 0;

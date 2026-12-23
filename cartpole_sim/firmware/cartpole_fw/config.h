@@ -44,9 +44,9 @@
 // everything else works as before
 #define IMU_ADDR       0x68          // AD0 low or unconnected; 0x69 if AD0 is high
 #define IMU_FAIL_COUNT 4             // this many failed reads in a row = IMU gone (never a fault)
-#define IMU_TURN_DEG   (-90)         // angle from the rail's +x to the chip's X arrow, counterclockwise
-                                     // seen from above: 0, 90, 180 or -90. -90: pin header along
-                                     // the rail, on the side away from the pendulum
+#define IMU_TURN_DEG   (90)          // angle from the rail's +x to the chip's X arrow, counterclockwise
+                                     // seen from above: 0, 90, 180 or -90. 90 on this cart: with
+                                     // the pendulum hanging, tilt and encoder change together
 #define IMU_X_MM       0.0f          // where the IMU sits, measured from the board's CG.
 #define IMU_Y_MM       0.0f          // Reported by "imu" only: no calculation uses it yet
 #define IMU_Z_MM       0.0f

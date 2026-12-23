@@ -50,3 +50,24 @@ def test_fake_has_a_level_imu(fake):
     assert len(rows) > 100
     for r in rows:
         assert [r[k] for k in ("ax", "ay", "az", "gx", "gy", "gz")] == [0, 0, 9.80665, 0, 0, 0]
+
+
+def test_csv_has_the_tilt_when_pid_uses_it(tmp_path):
+    save_csv([ROW | IMU | {"tl": 0.08}], tmp_path / "a.csv")
+    head, first = (tmp_path / "a.csv").read_text().splitlines()
+    assert head.endswith("gyro_z,tilt") and first.endswith("0.03,0.08")
+
+
+def test_fake_board_is_level(fake):
+    assert fake.tilt(True)["tilt"] == "on"
+    fake.stream(200)
+    assert all(r["tl"] == 0 for r in fake.record(0.5)[20:])
+    assert fake.tilt(False)["tilt"] == "off"
+
+
+def test_tilt_refused_says_why():
+    cp = RealCartPole.__new__(RealCartPole)
+    cp.send = lambda **msg: None
+    cp._wait_reply = lambda key, timeout=1.0: {"tilt": "off", "why": "the board moved"}
+    with pytest.raises(RuntimeError, match="the board moved"):
+        cp.tilt(True)

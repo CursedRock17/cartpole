@@ -78,7 +78,7 @@ def main(port=9000, reply_port=9001, start_theta=math.pi, view=False):
     mode, armed, v_t, v_cmd, a_cmd = "idle", False, 0.0, 0.0, 0.0
     v_ticks = 0
     kick_a, kick_ticks = 0.0, 0        # {"cmd":"kick"}: as in the firmware
-    last_cmd, stream_dt, last_stream, seq, shadow = time.time(), 0.0, 0.0, 0, False
+    last_cmd, stream_dt, last_stream, seq, shadow, tilt = time.time(), 0.0, 0.0, 0, False, False
     nn_out, a_prev = 0.0, 0.0
     from nn_inputs import NetInputs
     try:                                  # the fake "board" runs policy_weights.npz from here
@@ -205,6 +205,8 @@ def main(port=9000, reply_port=9001, start_theta=math.pi, view=False):
             elif c == "imu":
                 send({"imu": "ok", "who": 104, **IMU_LEVEL, "pos_mm": [0, 0, 0],
                       "imu_errors": 0, "us": 0})
+            elif c == "tilt":                      # this board never tilts
+                tilt = bool(m.get("on", 0)); send({"tilt": "on" if tilt else "off"})
             elif c == "zero_pend":
                 send({"ok": "zero_pend"})
             elif c == "gains":
@@ -304,6 +306,8 @@ def main(port=9000, reply_port=9001, start_theta=math.pi, view=False):
             last_stream = cp.time
             row = {"n": seq, "t": cp.time, "x": s["x"], "v": s["v"], "th": s["theta"],
                    "w": s["omega"], "vc": v_cmd, "a": a_cmd, "m": mode, "arm": armed, **IMU_LEVEL}
+            if tilt:
+                row["tl"] = 0.0
             if shadow or mode in ("nn", "nnswing"):
                 row["nn"] = nn_out
             if (shadow or mode == "nn") and net_in.n_obs > 5:
