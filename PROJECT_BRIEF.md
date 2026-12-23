@@ -157,10 +157,15 @@ rebuilt pendulum (16 Dec 2026: low-friction pivot, end mass 20 g at 270 mm; mode
 
 ## Open threads
 
-- **Moving base (since 22 Dec 2026):** a cam will tilt the wooden board, first under a long
-  side. Firmware 1.5.0 streams the board's IMU and `test_base_motion.py` reports the motion;
-  not yet checked on the real cart-pole. Next: that check, then the moving board in the
-  simulation (`docs/superpowers/plans/`). The simulation plan assumes a cam under a rail end.
+- **Moving base (since 22 Dec 2026):** a cam will tilt the wooden board. It is not built,
+  and which side it lifts is not decided: under a rail end the pendulum feels the tilt,
+  under a long side almost not. Firmware 1.5.2 streams the board's IMU, and
+  `test_base_motion.py` reports the motion. Checked on the real cart on 23 Dec: IMU
+  offsets, tilt along the rail, and 20 s of PID with the network in shadow (longest
+  control step 2.49 ms of 5 ms, none late). Not checked yet: PID with the IMU unplugged;
+  unplugging it while PID balances; tilting a long side; turning the board flat; raising
+  it level; a cam run (lift against a ruler). Simulation and training on a moving base are
+  done in Isaac Lab, in the separate VORTEX repository, not in MuJoCo here.
 - **Done (3-10 Dec):** v2 and v3 tested on the real cart. v2 swayed 7.6 mm; v3 0.97 mm
   (jitter 0.31, kick margin 6). Cutting jitter (W_JERK 50, `trained_friction_v4`, PR #1)
   gave PID-level jitter (0.10) but 6.3 mm sway. v3 became `trained_example` with its

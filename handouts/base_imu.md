@@ -49,6 +49,25 @@ Type these in the Serial Monitor (921600 baud, line ending "Newline"):
 
 If `gx` and `gy` are swapped, `IMU_TURN_DEG` is wrong. `imu not found` means wiring: check the four wires, then type `imu` again. The cart-pole works normally without the IMU; telemetry then leaves the six fields out.
 
+## Calibrate it
+
+Calibrating an IMU is less about ticking boxes and more about trusting your data. Remove the offsets, check the scale against a known reference, confirm the axes point where you think they do, and go only as far as your application needs.
+
+1. **Offsets.** Let the board warm up for a few minutes, check with a level beside the IMU that it lies flat, and record it untouched for 60 s. The mean of each gyro axis is its offset; so are the means of accel x and y, if the board really is level. Measure the gyro again at the start of each session, 10 s is enough: its offset changes with temperature.
+
+   ```bash
+   python test_base_motion.py --port auto --seconds 60
+   mv logs/base_motion.csv logs/still.csv
+   ```
+
+   The result `no tilt` is correct here. The `mv` keeps the next recording from overwriting this one.
+2. **Scale.** Prop one side on a solid block and read the angle from a level. The angle from the accelerometer, atan2(accel x, accel z) for a rail end, minus the same angle lying flat, should agree.
+3. **Axes.** Check the signs with the table above.
+
+On the reference cart-pole, 23 Dec 2026: gyro offsets +0.0182, +0.0148 and -0.0217 rad/s; accel x -0.089 and accel y -0.498 m/s² with the board level. Propped to 4.6° by the level, the accelerometer gave 4.62° and the summed gyro 4.77°. These belong to that chip as mounted: measure your own.
+
+The full method for an accelerometer rests it in six positions, each axis up and then down, which separates offset from scale. It is not needed for tilts this small: a 1.5% scale error at 4.6° is 0.07°.
+
 ## Measure the motion
 
 Stop any controller and let the pendulum hang, or take it off. Start the cam and let it reach a steady speed. Close the Serial Monitor, then, in the `cartpole_sim` folder:
